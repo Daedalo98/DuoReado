@@ -9,20 +9,21 @@ from pathlib import Path
 from nicegui import events, ui
 
 from extractor import (
+    LANGUAGE_CONFIGS,
+    build_categorized_chapter_index,
     build_chapter_first_appearance_index,
+    derive_chapter_ranges_from_starts,
     extract_ordered_locators,
     filter_word_index,
     load_structural_words,
-    #parse_edited_word_index_json,
+    parse_edited_json_payload,
+    parse_edited_word_index_json,
     process_document_to_json,
+    resolve_locator_input,
     save_chapter_index_json,
     save_word_index_json,
     supported_extensions,
-    parse_edited_json_payload,
-    resolve_locator_input,
-    derive_chapter_ranges_from_starts,
 )
-
 
 def _allowed_extensions_set() -> set[str]:
     """Return normalized lowercase extensions supported by the extractor."""
@@ -32,24 +33,6 @@ def _allowed_extensions_set() -> set[str]:
 def _accept_attr_string() -> str:
     """Build the HTML `accept` attribute string from supported extensions."""
     return ",".join(sorted(_allowed_extensions_set()))
-
-
-def _list_filter_json_files(stop_words_dir: Path) -> list[str]:
-    """Return sorted filenames of available structural/stop-word JSON files."""
-    stop_words_dir.mkdir(parents=True, exist_ok=True)
-    return sorted(
-        p.name
-        for p in stop_words_dir.iterdir()
-        if p.is_file() and p.suffix.lower() == ".json"
-    )
-
-
-def _format_index_for_editor(word_index: dict[str, list[str]], max_words: int = 0) -> str:
-    """Format word_index as JSON for the popup editor (0 = all words)."""
-    if max_words > 0:
-        subset = {k: word_index[k] for k in list(word_index.keys())[:max_words]}
-        return json.dumps(subset, ensure_ascii=False, indent=2)
-    return json.dumps(word_index, ensure_ascii=False, indent=2)
 
 
 async def _read_upload_payload(e: events.UploadEventArguments) -> tuple[str, bytes]:
@@ -81,20 +64,26 @@ def render_loader_page(
     # Isolate per-browser/session state (phone and laptop each get their own session).
     state = ui.context.client.storage
     state.setdefault("selected_file", "")
-    state.setdefault("selected_filter_file", "")  # <-- Add this for Step 3
+    state.setdefault("selected_filter_file", "")
+
+    state.setdefault("save_prejson_txt", True)
+    state.setdefault("prejson_txt_path", "")
+
     state.setdefault("extracted_index", {})
     state.setdefault("active_index", {})
     state.setdefault("active_json_path", "")
     state.setdefault("is_filtered", False)
+
     state.setdefault("chapter_splits", [])
     state.setdefault("chapter_index", {})
     state.setdefault("chapter_json_path", "")
 
-    # =========================================================================
     # REUSABLE POPUP EDITOR (Available for every JSON-producing section)
-    # =========================================================================
     state.setdefault("popup_target_key", "active_index")
     state.setdefault("popup_path_key", "active_json_path")
+
+    state.setdefault("doc_lang", "es")
+    state.setdefault("cleanup_mode", "safe_ocr")
 
     with ui.dialog() as json_dialog, ui.card().classes("w-full max-w-3xl q-pa-md"):
         popup_title = ui.label("JSON Inspector & Editor").classes("text-h6 font-bold")
@@ -241,19 +230,46 @@ def render_loader_page(
 
                 staged_path.write_bytes(raw_bytes)
                 state["selected_file"] = str(staged_path)
-                # Reset downstream index state when a new source file is selected.
+                # Reset downstream index & chapter state when a new source file is uploaded.
                 state["extracted_index"] = {}
                 state["active_index"] = {}
                 state["active_json_path"] = ""
                 state["is_filtered"] = False
+                state["chapter_splits"] = []
 
                 selected_label.set_text(f"Selected file: {staged_path.name} ({staged_path})")
-                step2_status.set_text("Ready to extract.")
-                step3_status.set_text("Optional: choose a structural words JSON to filter.")
+                ui.notify(f"File uploaded: {staged_path.name}. Extracting to JSON...", type="info")
 
-                ui.notify(f"File selected: {staged_path.name}", type="positive")
+                # Directly extract to JSON upon upload instead of waiting for a separate button click.
+                await _execute_extraction(staged_path)
+
             except Exception as exc:
                 ui.notify(f"File selection error: {exc}", type="negative")
+
+        lang_options = {code: cfg["label"] for code, cfg in LANGUAGE_CONFIGS.items()}
+        with ui.row().classes("w-full items-center q-gutter-sm q-mb-xs"):
+            lang_select = ui.select(
+                options=lang_options,
+                value=state.get("doc_lang", "es"),
+                label="Document Language (for cleanup & spaCy)",
+                on_change=lambda e: state.update({"doc_lang": e.value}),
+            ).classes("col")
+
+            cleanup_toggle = ui.toggle(
+                options={
+                    "off": "Raw Text",
+                    "safe_ocr": "Safe Autocorrect",
+                    "aggressive": "Full Autocorrect",
+                },
+                value=state.get("cleanup_mode", "safe_ocr"),
+                on_change=lambda e: state.update({"cleanup_mode": e.value}),
+            ).props("no-caps")
+
+            save_txt_switch = ui.switch(
+                "Save pre-JSON text as .txt file",
+                value=bool(state.get("save_prejson_txt", True)),
+                on_change=lambda e: state.update({"save_prejson_txt": bool(e.value)}),
+            ).classes("q-mt-xs")
 
         ui.upload(
             label="Select Source File (Phone or Laptop)",
@@ -269,59 +285,170 @@ def render_loader_page(
         ui.label("Step 2 — Extract to JSON").classes("text-subtitle1 font-bold q-mb-xs")
 
         step2_status = ui.label("Waiting for Step 1 file selection.").classes("text-body2 text-grey-8")
+        step2_progress = ui.linear_progress(value=0.0, show_value=False).classes("w-full q-mt-xs hidden")
+        step2_metrics = ui.label("").classes("text-caption text-grey-7 q-mt-xs")
         step2_spinner = ui.spinner("dots", size="md").classes("hidden")
 
-        async def run_step2_extract() -> None:
-            """Extract words and locations from the selected file into a JSON file."""
-            selected = state.get("selected_file", "")
-            if not selected or not Path(selected).exists():
-                ui.notify("Please complete Step 1 and select a valid file first.", type="warning")
-                return
-
-            src_path = Path(selected)
+        async def _execute_extraction(src_path: Path) -> None:
+            """Run document-to-JSON extraction with live progress bar, speed, and ETA."""
+            client = ui.context.client
             extract_btn.disable()
-                        
             step2_spinner.classes(remove="hidden")
-            step2_status.set_text(f"Extracting '{src_path.name}' on laptop...")
+            step2_progress.classes(remove="hidden")
+            step2_progress.value = 0.0
+            step2_metrics.set_text("Preparing segments...")
+            step2_status.set_text(f"Extracting '{src_path.name}' to JSON...")
+
+            def _format_eta(seconds: float | None) -> str:
+                if seconds is None:
+                    return "calculating..."
+                secs = max(0, int(round(seconds)))
+                if secs < 60:
+                    return f"{secs}s"
+                mins, rem_secs = divmod(secs, 60)
+                return f"{mins}m {rem_secs:02d}s"
+
+            def _on_progress(done: int, total: int, speed: float, eta: float | None) -> None:
+                ratio = (done / total) if total > 0 else 1.0
+                metrics_text = (
+                    f"{done}/{total} segments ({ratio * 100:.0f}%) | "
+                    f"Speed: {speed:.1f} seg/s | "
+                    f"ETA: {_format_eta(eta)}"
+                )
+
+                def _apply_ui_update() -> None:
+                    step2_progress.value = min(max(ratio, 0.0), 1.0)
+                    step2_metrics.set_text(metrics_text)
+
+                # Marshal background-thread callback safely into NiceGUI's client context.
+                with client:
+                    _apply_ui_update()
 
             try:
+                should_save_txt = bool(state.get("save_prejson_txt", True))
                 out_path, word_index = await asyncio.to_thread(
                     process_document_to_json,
                     src_path,
                     output_dir,
+                    None,
+                    state.get("cleanup_mode", "safe_ocr"),
+                    state.get("doc_lang", "es"),
+                    _on_progress,
+                    should_save_txt,
+                    output_dir,
                 )
+                txt_path = output_dir / f"{src_path.stem}_prejson.txt"
+                state["prejson_txt_path"] = str(txt_path) if should_save_txt else ""
+
                 state["extracted_index"] = word_index
                 state["active_index"] = word_index
                 state["active_json_path"] = str(out_path)
                 state["is_filtered"] = False
-                state["chapter_splits"] = []  # Clear old file's chapter split rules
+                state["chapter_splits"] = []  # Clear previous document's chapter rules
 
                 total_occurrences = sum(len(locs) for locs in word_index.values())
+                txt_note = f" | TXT: {txt_path.name}" if should_save_txt else ""
+                step2_progress.value = 1.0
                 step2_status.set_text(
-                    f"Extracted {len(word_index)} unique words ({total_occurrences} occurrences) -> {out_path.name}"
+                    f"Extracted {len(word_index)} unique words ({total_occurrences} occurrences) -> {out_path.name}{txt_note}"
                 )
 
-                # Refresh the Manual Chapter Split UI immediately with the new locators.
-                rebuild_chapters_ui()
+                step2_metrics.set_text(f"Completed ({len(word_index)} unique terms indexed).")
 
-                ui.notify("Step 2 complete: JSON extracted!", type="positive")
+                # Refresh Manual Chapter Split locators immediately after extraction.
+                rebuild_chapters_ui()
+                ui.notify(f"Extracted JSON saved to {out_path.name}", type="positive")
             except Exception as exc:
                 step2_status.set_text(f"Extraction error: {exc}")
+                step2_metrics.set_text("")
                 ui.notify(f"Extraction failed: {exc}", type="negative")
             finally:
                 step2_spinner.classes(add="hidden")
                 extract_btn.enable()
 
+
+        async def run_step2_extract() -> None:
+            """Re-run extraction on the currently selected source file if needed."""
+            selected = state.get("selected_file", "")
+            if not selected or not Path(selected).exists():
+                ui.notify("Please upload a valid source file first.", type="warning")
+                return
+            await _execute_extraction(Path(selected))
+
         extract_btn = (
-            ui.button("Run Step 2: Extract to JSON", on_click=run_step2_extract, icon="description")
-            .props("color=primary size=lg")
+            ui.button("Re-extract to JSON", on_click=run_step2_extract, icon="refresh")
+            .props("outline")
             .classes("w-full q-mt-xs")
         )
+
         ui.button(
             "Render JSON (Popup Editor)",
             on_click=lambda: open_json_popup("Step 2: Extracted Words", "extracted_index", "active_json_path"),
             icon="code",
         ).props("outline").classes("w-full q-mt-xs")
+
+        ui.separator().classes("q-my-sm")
+        ui.label("Or upload an already-extracted word index (.json):").classes(
+            "text-caption text-grey-7"
+        )
+
+        async def handle_preextracted_json_upload(e: events.UploadEventArguments) -> None:
+            """Validate an uploaded {word: [locations]} JSON and load it directly into Step 2."""
+            try:
+                filename, raw_bytes = await _read_upload_payload(e)
+                if Path(filename).suffix.lower() != ".json":
+                    ui.notify("Please upload a valid .json file.", type="warning")
+                    return
+
+                raw_text = raw_bytes.decode("utf-8")
+                # Strict structure check: {word: [locator1, locator2, ...]}
+                word_index = parse_edited_word_index_json(raw_text)
+
+                saved_path = output_dir / Path(filename).name
+                await asyncio.to_thread(save_word_index_json, word_index, saved_path)
+
+                # Sync all downstream state just like a normal Step 2 extraction.
+                state["selected_file"] = str(saved_path)
+                state["extracted_index"] = word_index
+                state["active_index"] = word_index
+                state["active_json_path"] = str(saved_path)
+                state["is_filtered"] = False
+                state["chapter_splits"] = []
+
+                total_occurrences = sum(len(locs) for locs in word_index.values())
+                step2_progress.classes(add="hidden")
+                step2_metrics.set_text(
+                    f"Loaded pre-extracted JSON ({len(word_index)} unique terms)."
+                )
+                step2_status.set_text(
+                    f"Loaded {len(word_index)} unique words ({total_occurrences} occurrences) from {saved_path.name}"
+                )
+                step3_status.set_text(
+                    "Ready: upload a structural words .json file to filter."
+                )
+
+                # Populate Manual Chapter Split with locators from the uploaded JSON.
+                rebuild_chapters_ui()
+                ui.notify(
+                    f"Valid word-index JSON loaded ({len(word_index)} words).",
+                    type="positive",
+                )
+            except json.JSONDecodeError as exc:
+                step2_status.set_text(f"Invalid JSON syntax: {exc}")
+                ui.notify(f"Invalid JSON syntax: {exc}", type="negative")
+            except ValueError as exc:
+                step2_status.set_text(f"JSON structure error: {exc}")
+                ui.notify(f"Invalid word-index structure: {exc}", type="negative")
+            except Exception as exc:
+                step2_status.set_text(f"Upload error: {exc}")
+                ui.notify(f"Failed to load JSON: {exc}", type="negative")
+
+        ui.upload(
+            label="Upload Pre-Extracted Word Index JSON",
+            on_upload=handle_preextracted_json_upload,
+            auto_upload=True,
+            max_files=1,
+        ).props("accept=.json").classes("w-full q-mt-xs")
 
     # =========================================================================
     # STEP 3: Filter JSON (Same file-selection pipeline as Step 1)
@@ -339,59 +466,25 @@ def render_loader_page(
             else "Selected filter JSON: None"
         ).classes("text-body2 text-grey-8 q-mt-xs break-all")
 
-        async def handle_filter_file_select(e: events.UploadEventArguments) -> None:
-            """Stage a structural-words JSON selected from phone or laptop (same flow as Step 1)."""
-            try:
-                filename, raw_bytes = await _read_upload_payload(e)
-                staged_filter_path = stop_words_dir / filename
+        step3_status = ui.label(
+            "Upload a structural words .json file to automatically filter the extracted index."
+        ).classes("text-body2 text-grey-8 q-mt-xs")
 
-                # Step 3 specifically requires a JSON file of structural words.
-                if staged_filter_path.suffix.lower() != ".json":
-                    ui.notify(
-                        f"Unsupported filter file '{staged_filter_path.suffix}'. Please select a .json file.",
-                        type="warning",
-                    )
-                    return
-
-                staged_filter_path.write_bytes(raw_bytes)
-                state["selected_filter_file"] = str(staged_filter_path)
-                filter_selected_label.set_text(
-                    f"Selected filter JSON: {staged_filter_path.name} ({staged_filter_path})"
-                )
-                step3_status.set_text(f"Filter JSON ready: '{staged_filter_path.name}'. Click Run Step 3.")
-                ui.notify(f"Filter JSON selected: {staged_filter_path.name}", type="positive")
-            except Exception as exc:
-                ui.notify(f"Filter file selection error: {exc}", type="negative")
-
-        ui.upload(
-            label="Select Structural Words JSON (Phone or Laptop)",
-            on_upload=handle_filter_file_select,
-            auto_upload=True,
-            max_files=1,
-        ).props("accept=.json").classes("w-full")
-
-        step3_status = ui.label("Optional step: select a structural .json file and apply.").classes(
-            "text-body2 text-grey-8 q-mt-xs"
-        )
-
-        async def run_step3_filter() -> None:
-            """Remove words found in the selected structural JSON from the extracted index."""
+        async def _execute_filter(filter_path: Path) -> None:
+            """Filter `extracted_index` using `filter_path` and update `active_index` & chapter UI."""
             base_index: dict[str, list[str]] = state.get("extracted_index", {})
             if not base_index:
-                ui.notify("Please run Step 2 (Extract to JSON) first.", type="warning")
+                step3_status.set_text(
+                    f"Saved '{filter_path.name}'. Upload/extract a source document first to apply filtering."
+                )
+                ui.notify("Extract a source document first before filtering.", type="warning")
                 return
 
-            chosen_filter = state.get("selected_filter_file", "")
-            if not chosen_filter or not Path(chosen_filter).exists():
-                ui.notify("Please select a structural words .json file in Step 3 first.", type="warning")
-                return
-
-            filter_path = Path(chosen_filter)
             try:
                 structural_words = await asyncio.to_thread(load_structural_words, filter_path)
+                # Always filter from `extracted_index` so re-uploading a different stop-words JSON is clean.
                 filtered_index, removed_count = filter_word_index(base_index, structural_words)
 
-                # Save a dedicated filtered JSON alongside the extracted JSON.
                 src_name = Path(state.get("selected_file", "document")).stem
                 filtered_path = output_dir / f"{src_name}_filtered.json"
                 await asyncio.to_thread(save_word_index_json, filtered_index, filtered_path)
@@ -405,16 +498,44 @@ def render_loader_page(
                     f"{len(filtered_index)} words remaining -> {filtered_path.name}"
                 )
 
-                ui.notify(f"Step 3 complete: removed {removed_count} words.", type="positive")
+                # Keep Manual Chapter Split in sync with the newly filtered active index.
+                rebuild_chapters_ui()
+                ui.notify(f"Filtered out {removed_count} structural words.", type="positive")
             except Exception as exc:
                 step3_status.set_text(f"Filter error: {exc}")
                 ui.notify(f"Filtering failed: {exc}", type="negative")
 
-        ui.button(
-            "Run Step 3: Filter JSON",
-            on_click=run_step3_filter,
-            icon="filter_alt",
-        ).props("color=secondary size=lg").classes("w-full q-mt-sm")
+        async def handle_filter_file_select(e: events.UploadEventArguments) -> None:
+            """Stage a structural-words JSON and immediately apply filtering."""
+            try:
+                filename, raw_bytes = await _read_upload_payload(e)
+                staged_filter_path = stop_words_dir / filename
+
+                if staged_filter_path.suffix.lower() != ".json":
+                    ui.notify(
+                        f"Unsupported filter file '{staged_filter_path.suffix}'. Please select a .json file.",
+                        type="warning",
+                    )
+                    return
+
+                staged_filter_path.write_bytes(raw_bytes)
+                state["selected_filter_file"] = str(staged_filter_path)
+                filter_selected_label.set_text(
+                    f"Selected filter JSON: {staged_filter_path.name} ({staged_filter_path})"
+                )
+
+                # Immediately filter the word index upon structural JSON upload.
+                await _execute_filter(staged_filter_path)
+            except Exception as exc:
+                ui.notify(f"Filter file selection error: {exc}", type="negative")
+
+        ui.upload(
+            label="Upload Structural Words JSON (Auto-Filters)",
+            on_upload=handle_filter_file_select,
+            auto_upload=True,
+            max_files=1,
+        ).props("accept=.json").classes("w-full")
+
 
         ui.button(
             "Render JSON (Popup Editor)",
@@ -444,6 +565,12 @@ def render_loader_page(
         chapter_status = ui.label("No chapter JSON saved yet.").classes(
             "text-body2 text-grey-8 q-mt-sm"
         )
+        chapter_progress = ui.linear_progress(value=0.0, show_value=False).classes(
+            "w-full q-mt-xs hidden"
+        )
+        chapter_metrics = ui.label("").classes("text-caption text-grey-7 q-mt-xs")
+        chapter_spinner = ui.spinner("dots", size="md").classes("hidden")
+
         chapter_download_btn = (
             ui.button("Download Chapter JSON", icon="download")
             .props("color=secondary")
@@ -575,11 +702,16 @@ def render_loader_page(
             rebuild_chapters_ui()
             ui.notify(f"Added 'chapter {next_num}' (total: {len(chapters)}).", type="info")
 
+        use_spacy_switch = ui.switch(
+            "Categorize chapter words with spaCy (nouns, verbs, names, non-words, etc.)",
+            value=True,
+        ).classes("q-mt-xs")
+
         async def save_chapter_split_json() -> None:
-            """Build first-appearance word counts per chapter and save as a new JSON file."""
+            """Build first-appearance word counts per chapter (with live progress bar) and save JSON."""
             source_index = _get_source_word_index()
             if not source_index:
-                ui.notify("Please run Step 2 first.", type="warning")
+                ui.notify("Please upload/extract a document first.", type="warning")
                 return
 
             locators = extract_ordered_locators(source_index)
@@ -587,11 +719,73 @@ def render_loader_page(
                 ui.notify("Add at least one chapter first.", type="warning")
                 return
 
-            try:
-                chapter_index = build_chapter_first_appearance_index(
-                    word_index=source_index,
-                    chapter_ranges=chapters,
+            client = ui.context.client
+            lang_code = state.get("doc_lang", "es")
+            cleanup_mode = state.get("cleanup_mode", "safe_ocr")
+            raw_src = state.get("selected_file") or None
+
+            chapter_spinner.classes(remove="hidden")
+            chapter_progress.classes(remove="hidden")
+            chapter_progress.value = 0.0
+            chapter_metrics.set_text("Preparing chapter split...")
+
+            def _format_eta(seconds: float | None) -> str:
+                if seconds is None:
+                    return "calculating..."
+                secs = max(0, int(round(seconds)))
+                if secs < 60:
+                    return f"{secs}s"
+                mins, rem_secs = divmod(secs, 60)
+                return f"{mins}m {rem_secs:02d}s"
+
+            def _on_chapter_progress(
+                done: int, total: int, speed: float, eta: float | None
+            ) -> None:
+                ratio = (done / total) if total > 0 else 1.0
+                metrics_text = (
+                    f"{done}/{total} docs ({ratio * 100:.0f}%) | "
+                    f"Speed: {speed:.1f} docs/s | "
+                    f"ETA: {_format_eta(eta)}"
                 )
+
+                def _apply_update() -> None:
+                    chapter_progress.value = min(max(ratio, 0.0), 1.0)
+                    chapter_metrics.set_text(metrics_text)
+
+                with client:
+                    _apply_update()
+
+            try:
+                if use_spacy_switch.value:
+                    chapter_status.set_text(
+                        f"Loading spaCy model for '{lang_code}' & categorizing chapter words..."
+                    )
+                    chapter_index = await asyncio.to_thread(
+                        build_categorized_chapter_index,
+                        source_index,
+                        chapters,
+                        lang_code,
+                        raw_src,
+                        cleanup_mode,
+                        True,
+                        _on_chapter_progress,
+                    )
+                    total_unique = sum(
+                        len(words)
+                        for cats in chapter_index.values()
+                        for words in cats.values()
+                    )
+                else:
+                    chapter_status.set_text("Building chapter first-appearance index...")
+                    chapter_index = await asyncio.to_thread(
+                        build_chapter_first_appearance_index,
+                        source_index,
+                        chapters,
+                    )
+                    chapter_progress.value = 1.0
+                    chapter_metrics.set_text("Completed without spaCy.")
+                    total_unique = sum(len(words) for words in chapter_index.values())
+
                 src_stem = Path(state.get("selected_file") or "document").stem
                 out_path = output_dir / f"{src_stem}_chapters.json"
                 await asyncio.to_thread(save_chapter_index_json, chapter_index, out_path)
@@ -599,16 +793,22 @@ def render_loader_page(
                 state["chapter_index"] = chapter_index
                 state["chapter_json_path"] = str(out_path)
 
-                total_unique = sum(len(words) for words in chapter_index.values())
+                chapter_progress.value = 1.0
                 chapter_download_btn.classes(remove="hidden")
                 chapter_status.set_text(
-                    f"Saved {len(chapter_index)} chapter(s), {total_unique} unique first-appearance words -> {out_path.name}"
+                    f"Saved {len(chapter_index)} chapter(s), {total_unique} unique new words -> {out_path.name}"
+                )
+                chapter_metrics.set_text(
+                    f"Done ({len(chapter_index)} chapters, {total_unique} unique words)."
                 )
                 _update_bounds_preview(locators)
                 ui.notify(f"Saved {out_path.name}", type="positive")
             except Exception as exc:
                 chapter_status.set_text(f"Error: {exc}")
+                chapter_metrics.set_text("")
                 ui.notify(f"Failed to save chapter JSON: {exc}", type="negative")
+            finally:
+                chapter_spinner.classes(add="hidden")
 
         def trigger_chapter_download() -> None:
             """Download the saved chapter JSON file."""
@@ -636,3 +836,4 @@ def render_loader_page(
 
         # Initial render of chapters UI.
         rebuild_chapters_ui()
+

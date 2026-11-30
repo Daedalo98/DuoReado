@@ -6,3 +6,6 @@ bs4
 ebooklib
 regex 
 nicegui
+autocorrect
+spacy
+pyspellchecker

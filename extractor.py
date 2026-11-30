@@ -1,5 +1,3 @@
-"""Modular document extraction, word tokenization, filtering, and JSON helpers."""
-
 from __future__ import annotations
 
 import json
@@ -11,8 +9,26 @@ import docx
 import ebooklib
 from bs4 import BeautifulSoup
 from ebooklib import epub
-import fitz  # PyMuPDF
+import pymupdf
 import regex as re_unicode
+
+import subprocess
+import sys
+from functools import lru_cache
+
+import spacy
+from spellchecker import SpellChecker
+
+# Registry mapping user-facing language codes to spaCy models & pyspellchecker support.
+LANGUAGE_CONFIGS: dict[str, dict[str, str | None]] = {
+    "es": {"label": "Spanish (Español)", "spacy_model": "es_core_news_sm", "spell_lang": "es"},
+    "en": {"label": "English", "spacy_model": "en_core_web_sm", "spell_lang": "en"},
+    "fr": {"label": "French (Français)", "spacy_model": "fr_core_news_sm", "spell_lang": "fr"},
+    "de": {"label": "German (Deutsch)", "spacy_model": "de_core_news_sm", "spell_lang": "de"},
+    "it": {"label": "Italian (Italiano)", "spacy_model": "it_core_news_sm", "spell_lang": "it"},
+    "pt": {"label": "Portuguese (Português)", "spacy_model": "pt_core_news_sm", "spell_lang": "pt"},
+    "ja": {"label": "Japanese (日本語)", "spacy_model": "ja_core_news_sm", "spell_lang": None},
+}
 
 # Matches Unicode words while keeping internal contractions (don't / it's) and hyphens (well-known).
 WORD_PATTERN = re_unicode.compile(r"\p{L}+(?:['’\-]\p{L}+)*")
@@ -36,7 +52,7 @@ def tokenize_text(text: str) -> list[str]:
 
 def extract_pdf_segments(file_path: Path) -> SegmentIterator:
     """Yield ('page1', text), ('page2', text), ... for each page in a PDF."""
-    doc = fitz.open(file_path)
+    doc = pymupdf.open(file_path)
     try:
         for page_index in range(len(doc)):
             page = doc.load_page(page_index)
@@ -255,19 +271,42 @@ def save_word_index_json(word_index: dict[str, list[str]], output_path: str | Pa
     return out
 
 
+def save_prejson_text_txt(
+    segments: Iterable[Tuple[str, str]],
+    txt_output_path: str | Path,
+) -> Path:
+    """Write extracted (and optionally cleaned) pre-JSON text segments to a UTF-8 .txt file."""
+    out = Path(txt_output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    with out.open("w", encoding="utf-8") as f:
+        for locator, text in segments:
+            f.write(f"=== {locator} ===\n")
+            f.write((text or "").strip() + "\n\n")
+
+    return out
+
+
 def parse_edited_word_index_json(raw_json_text: str) -> dict[str, list[str]]:
-    """Validate and normalize JSON edited inside the UI popup into {word: [str, ...]}."""
+    """Validate and normalize a word-index JSON into {word: [loc1, loc2, ...]}."""
     parsed = json.loads(raw_json_text)
-    if not isinstance(parsed, dict):
-        raise ValueError("Top-level JSON must be an object mapping words to location lists.")
+    if not isinstance(parsed, dict) or not parsed:
+        raise ValueError("Top-level JSON must be a non-empty object mapping words to location lists.")
 
     cleaned: dict[str, list[str]] = {}
     for key, value in parsed.items():
-        if not isinstance(key, str) or not key.strip():
-            raise ValueError("Every JSON key must be a non-empty word string.")
-        if not isinstance(value, list) or not all(isinstance(loc, str) for loc in value):
-            raise ValueError(f"Value for word '{key}' must be a list of location strings.")
-        cleaned[normalize_word(key)] = list(value)
+        if not isinstance(key, str) or not normalize_word(key):
+            raise ValueError("Every JSON key must be a valid non-empty word string.")
+        if (
+            not isinstance(value, list)
+            or not value
+            or not all(isinstance(loc, str) and loc.strip() for loc in value)
+        ):
+            raise ValueError(
+                f"Value for word '{key}' must be a non-empty list of location strings (e.g. ['page1'])."
+            )
+        norm_key = normalize_word(key)
+        cleaned.setdefault(norm_key, []).extend(loc.strip() for loc in value)
 
     return cleaned
 
@@ -276,10 +315,57 @@ def process_document_to_json(
     input_path: str | Path,
     output_dir: str | Path = "output_json",
     output_filename: str | None = None,
+    cleanup_mode: str = "off",
+    lang_code: str = "es",
+    progress_callback: Callable[[int, int, float, float | None], None] | None = None,
+    save_txt: bool = True,
+    txt_output_dir: str | Path | None = None,
 ) -> tuple[Path, dict[str, list[str]]]:
-    """Extract a source file and save its initial {word: [locations]} JSON file."""
+    """Extract a source file (with optional text cleanup), optionally save pre-JSON .txt,
+    and save {word: [locations]} JSON.
+    """
+    import time
+
     src = Path(input_path)
-    word_index = extract_file_to_word_index(src)
+    if not src.exists() or not src.is_file():
+        raise FileNotFoundError(f"Source file not found: {src}")
+
+    ext = src.suffix.lower()
+    extractor = get_extractor_registry().get(ext)
+    if extractor is None:
+        raise ValueError(
+            f"Unsupported file format '{ext}'. Supported formats: {', '.join(supported_extensions())}"
+        )
+
+    # Materialize segments once so we can write the pre-JSON .txt and report accurate progress.
+    raw_segments = list(extractor(src))
+    total = len(raw_segments)
+    cleaned_segments: list[tuple[str, str]] = []
+    word_index: dict[str, list[str]] = {}
+    start_time = time.perf_counter()
+
+    for idx, (locator, raw_text) in enumerate(raw_segments, start=1):
+        cleaned_text = clean_segment_text(raw_text, mode=cleanup_mode, lang_code=lang_code)
+        cleaned_segments.append((locator, cleaned_text))
+
+        for word in tokenize_text(cleaned_text):
+            word_index.setdefault(word, []).append(locator)
+
+        if progress_callback is not None:
+            elapsed = max(time.perf_counter() - start_time, 1e-6)
+            speed = idx / elapsed
+            remaining = max(total - idx, 0)
+            eta = (remaining / speed) if speed > 0 else None
+            progress_callback(idx, total, speed, eta)
+
+    if save_txt:
+        txt_dir = Path(txt_output_dir) if txt_output_dir is not None else Path(output_dir)
+        txt_path = txt_dir / f"{src.stem}_prejson.txt"
+        save_prejson_text_txt(cleaned_segments, txt_path)
+
+    if progress_callback is not None and total == 0:
+        progress_callback(1, 1, 1.0, 0.0)
+
     target_name = output_filename or f"{src.stem}_words.json"
     out_path = save_word_index_json(word_index, Path(output_dir) / target_name)
     return out_path, word_index
@@ -467,3 +553,238 @@ def derive_chapter_ranges_from_starts(
         )
 
     return ranges
+
+@lru_cache(maxsize=8)
+def _get_spellchecker(lang_code: str) -> SpellChecker | None:
+    """Lazily load and cache a SpellChecker for supported languages."""
+    cfg = LANGUAGE_CONFIGS.get(lang_code.lower())
+    spell_lang = cfg["spell_lang"] if cfg else None
+    if not spell_lang:
+        return None
+    try:
+        return SpellChecker(language=spell_lang)
+    except Exception:
+        return None
+
+
+def clean_segment_text(
+    text: str,
+    mode: str = "off",
+    lang_code: str = "es",
+) -> str:
+    """Clean extracted segment text using selectable modes ('off', 'safe_ocr', 'aggressive').
+
+    - 'off': returns text unchanged.
+    - 'safe_ocr': fixes broken line-wrap hyphens and only corrects lowercase non-dictionary words.
+    - 'aggressive': also attempts correction on mixed-case tokens (excluding ALL-CAPS acronyms).
+    """
+    if not text or mode == "off":
+        return text
+
+    # Rejoin words split across PDF line breaks (e.g., "palab-\nra" -> "palabra").
+    cleaned = re_unicode.sub(r"(\p{L}+)-\s*\r?\n\s*(\p{L}+)", r"\1\2", text)
+
+    spell = _get_spellchecker(lang_code)
+    if spell is None:
+        return cleaned
+
+    def _replace_token(match: re_unicode.Match[str]) -> str:
+        token = match.group(0)
+        # Skip short tokens, numbers, or ALL-CAPS acronyms.
+        if len(token) <= 2 or token.isupper():
+            return token
+        # In 'safe_ocr' mode, skip capitalized words so character/place names stay intact.
+        if mode == "safe_ocr" and token[0].isupper():
+            return token
+
+        lower_tok = normalize_word(token)
+        if lower_tok in spell:
+            return token
+
+        suggestion = spell.correction(lower_tok)
+        if not suggestion or suggestion == lower_tok:
+            return token
+
+        # Preserve initial capitalization if present.
+        if token[0].isupper():
+            return suggestion.capitalize()
+        return suggestion
+
+    return WORD_PATTERN.sub(_replace_token, cleaned)
+
+
+def load_or_download_spacy_model(lang_code: str, auto_download: bool = True) -> spacy.Language:
+    """Load the spaCy pipeline for `lang_code`, downloading the model if missing."""
+    cfg = LANGUAGE_CONFIGS.get(lang_code.lower())
+    model_name = (cfg["spacy_model"] if cfg else None) or f"{lang_code.lower()}_core_news_sm"
+
+    if not spacy.util.is_package(model_name):
+        if not auto_download:
+            raise RuntimeError(f"spaCy model '{model_name}' is not installed.")
+        subprocess.run(
+            [sys.executable, "-m", "spacy", "download", model_name],
+            check=True,
+        )
+
+    return spacy.load(model_name)
+
+POS_TO_CATEGORY: dict[str, str] = {
+    "NOUN": "nouns",
+    "VERB": "verbs",
+    "AUX": "verbs",
+    "ADJ": "adjectives",
+    "ADV": "adverbs",
+    "PRON": "pronouns",
+    "DET": "determiners",
+    "ADP": "prepositions",
+    "CONJ": "conjunctions",
+    "CCONJ": "conjunctions",
+    "SCONJ": "conjunctions",
+    "NUM": "numbers",
+    "INTJ": "interjections",
+    "PART": "particles",
+}
+
+
+# --- REPLACE classify_words_with_spacy in extractor.py ---
+def classify_words_with_spacy(
+    words: Iterable[str],
+    nlp: spacy.Language,
+    lang_code: str = "es",
+    raw_file_path: str | Path | None = None,
+    cleanup_mode: str = "off",
+    progress_callback: Callable[[int, int, float, float | None], None] | None = None,
+) -> dict[str, str]:
+    """Classify each normalized word into a POS category, 'names', or 'non_words'.
+
+    Uses full document context if `raw_file_path` is provided so ambiguous words
+    (e.g., noun vs. verb, or capitalized names) are tagged in sentence context.
+    """
+    import time
+
+    target_words = {normalize_word(w) for w in words if normalize_word(w)}
+    spell = _get_spellchecker(lang_code)
+    votes: dict[str, dict[str, int]] = {w: {} for w in target_words}
+
+    def _record_doc_tokens(doc: spacy.tokens.Doc) -> None:
+        person_ent_tokens = {
+            tok.i for ent in doc.ents if ent.label_ in {"PER", "PERSON"} for tok in ent
+        }
+        for tok in doc:
+            norm = normalize_word(tok.text)
+            if norm not in target_words:
+                continue
+
+            # 1. Names: PERSON entities or proper nouns (PROPN).
+            if tok.i in person_ent_tokens or tok.pos_ == "PROPN":
+                cat = "names"
+            # 2. Non-words: OOV in spaCy vocab AND unknown in spellchecker (when available).
+            elif (
+                tok.is_oov
+                and (spell is None or norm not in spell)
+                and not tok.text[0].isupper()
+            ):
+                cat = "non_words"
+            # 3. Standard grammatical POS categories.
+            else:
+                cat = POS_TO_CATEGORY.get(tok.pos_, "other")
+
+            votes[norm][cat] = votes[norm].get(cat, 0) + 1
+
+    inputs: list[str] = []
+    if raw_file_path and Path(raw_file_path).exists():
+        src = Path(raw_file_path)
+        extractor = get_extractor_registry().get(src.suffix.lower())
+        if extractor is not None:
+            inputs = [
+                clean_segment_text(seg_text, mode=cleanup_mode, lang_code=lang_code)
+                for _, seg_text in extractor(src)
+                if seg_text.strip()
+            ]
+
+    # Include any target words not matched in document segments as fallback items.
+    matched_so_far: set[str] = set()
+    total_items = len(inputs)
+    start_time = time.perf_counter()
+
+    if inputs:
+        for idx, doc in enumerate(nlp.pipe(inputs, batch_size=32), start=1):
+            _record_doc_tokens(doc)
+            for word, counts in votes.items():
+                if counts:
+                    matched_so_far.add(word)
+
+            if progress_callback is not None:
+                elapsed = max(time.perf_counter() - start_time, 1e-6)
+                speed = idx / elapsed
+                remaining = max(total_items - idx, 0)
+                eta = (remaining / speed) if speed > 0 else None
+                progress_callback(idx, total_items, speed, eta)
+
+    unclassified = [w for w in target_words if w not in matched_so_far and not votes.get(w)]
+    if unclassified:
+        unclass_start = time.perf_counter()
+        unclass_total = len(unclassified)
+        for idx, doc in enumerate(nlp.pipe(unclassified, batch_size=64), start=1):
+            _record_doc_tokens(doc)
+            if progress_callback is not None and not inputs:
+                elapsed = max(time.perf_counter() - unclass_start, 1e-6)
+                speed = idx / elapsed
+                remaining = max(unclass_total - idx, 0)
+                eta = (remaining / speed) if speed > 0 else None
+                progress_callback(idx, unclass_total, speed, eta)
+
+    if progress_callback is not None and total_items == 0 and not unclassified:
+        progress_callback(1, 1, 1.0, 0.0)
+
+    result: dict[str, str] = {}
+    for word, counts in votes.items():
+        if not counts:
+            result[word] = "non_words"
+        else:
+            result[word] = max(counts.items(), key=lambda kv: kv[1])[0]
+    return result
+
+
+# --- REPLACE build_categorized_chapter_index in extractor.py ---
+def build_categorized_chapter_index(
+    word_index: dict[str, list[str]],
+    chapter_ranges: list[dict[str, str]],
+    lang_code: str = "es",
+    raw_file_path: str | Path | None = None,
+    cleanup_mode: str = "off",
+    auto_download_model: bool = True,
+    progress_callback: Callable[[int, int, float, float | None], None] | None = None,
+) -> dict[str, dict[str, dict[str, int]]]:
+    """Build {chapter: {category: {normalized_word: total_book_occurrences}}} for first-appearance words."""
+    flat_chapters = build_chapter_first_appearance_index(
+        word_index=word_index,
+        chapter_ranges=chapter_ranges,
+    )
+    all_new_words = [
+        word for words_dict in flat_chapters.values() for word in words_dict.keys()
+    ]
+
+    nlp = load_or_download_spacy_model(lang_code, auto_download=auto_download_model)
+    word_categories = classify_words_with_spacy(
+        words=all_new_words,
+        nlp=nlp,
+        lang_code=lang_code,
+        raw_file_path=raw_file_path,
+        cleanup_mode=cleanup_mode,
+        progress_callback=progress_callback,
+    )
+
+    categorized: dict[str, dict[str, dict[str, int]]] = {}
+    for chap_name, words_dict in flat_chapters.items():
+        cat_buckets: dict[str, dict[str, int]] = {}
+        for word, total_book_count in words_dict.items():
+            category = word_categories.get(word, "other")
+            cat_buckets.setdefault(category, {})[word] = total_book_count
+
+        categorized[chap_name] = {
+            cat: dict(sorted(w_map.items(), key=lambda kv: (-kv[1], kv[0])))
+            for cat, w_map in sorted(cat_buckets.items())
+        }
+
+    return categorized

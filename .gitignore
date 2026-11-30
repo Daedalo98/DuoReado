@@ -4,3 +4,8 @@
 data/pdfs
 data/texts
 data/users
+
+output_json
+stop_words
+uploads
+
