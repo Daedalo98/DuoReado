@@ -102,24 +102,5 @@
       "aquí", "acá", "ahí", "allí", "allá",
       "ahora", "hoy", "ayer", "mañana", "entonces", "siempre", "nunca", "jamás"
     ]
-  },
-  "accented_homonym_pairs": [
-    { "unaccented": "el", "accented": "él", "note": "article vs. pronoun (he/him)" },
-    { "unaccented": "tu", "accented": "tú", "note": "possessive vs. subject pronoun (you)" },
-    { "unaccented": "mi", "accented": "mí", "note": "possessive vs. prepositional pronoun (me)" },
-    { "unaccented": "si", "accented": "sí", "note": "conjunction (if) vs. affirmative/pronoun (yes/oneself)" },
-    { "unaccented": "se", "accented": "sé", "note": "pronoun vs. verb form (saber/ser)" },
-    { "unaccented": "de", "accented": "dé", "note": "preposition vs. verb form (dar)" },
-    { "unaccented": "te", "accented": "té", "note": "pronoun vs. noun (tea)" },
-    { "unaccented": "mas", "accented": "más", "note": "conjunction (but) vs. adverb/quantifier (more)" },
-    { "unaccented": "aun", "accented": "aún", "note": "even vs. still/yet" },
-    { "unaccented": "solo", "accented": "sólo", "note": "adjective (alone) vs. adverb (only, legacy tilde)" },
-    { "unaccented": "que", "accented": "qué", "note": "relative/conjunction vs. interrogative" },
-    { "unaccented": "quien", "accented": "quién", "note": "relative vs. interrogative" },
-    { "unaccented": "cual", "accented": "cuál", "note": "relative vs. interrogative" },
-    { "unaccented": "como", "accented": "cómo", "note": "conjunction/verb vs. interrogative" },
-    { "unaccented": "cuando", "accented": "cuándo", "note": "conjunction vs. interrogative" },
-    { "unaccented": "donde", "accented": "dónde", "note": "relative vs. interrogative" },
-    { "unaccented": "cuanto", "accented": "cuánto", "note": "relative vs. interrogative" }
-  ]
+  }
 }

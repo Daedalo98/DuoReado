@@ -1,3 +1,8 @@
 pymupdf 
 requests
-chardet
+python-docx
+ebooklib
+bs4
+ebooklib
+regex 
+nicegui
