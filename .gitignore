@@ -4,6 +4,7 @@
 data/pdfs
 data/texts
 data/users
+data/jsons
 
 output_json
 stop_words
