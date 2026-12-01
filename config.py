@@ -1,4 +1,4 @@
-"""Central configuration for paths, server settings, chunking, categories, and Ollama models."""
+"""Central configuration for paths, server settings, line splitting, categories, and Ollama models."""
 
 from __future__ import annotations
 
@@ -11,17 +11,17 @@ from typing import Any
 BASE_DIR: Path = Path(__file__).resolve().parent
 DATA_DIR: Path = BASE_DIR / "data"
 
-UPLOAD_DIR: Path = DATA_DIR / "uploads"      # Uploaded source documents
-TXT_DIR: Path = DATA_DIR / "texts"          # Extracted & LLM-scanned plain text files
-OUTPUT_DIR: Path = DATA_DIR / "jsons"       # Word index, chapter, and grounded JSON outputs
-STOP_WORDS_DIR: Path = DATA_DIR / "granted" # Granted/structural word JSONs (e.g. granted_es.json)
-USERS_DIR: Path = DATA_DIR / "users"        # Optional user/session artifacts
+UPLOAD_DIR: Path = DATA_DIR / "uploads"        # Uploaded source documents
+TXT_DIR: Path = DATA_DIR / "texts"            # Page .txt, split-lines .txt, before/after diff .txt, LLM .txt
+OUTPUT_DIR: Path = DATA_DIR / "jsons"         # Chapter word JSONs, checkpoints, and grounded JSONs
+STOP_WORDS_DIR: Path = DATA_DIR / "granted"   # Granted word JSON files (e.g. granted_es.json)
+USERS_DIR: Path = DATA_DIR / "users"          # Optional per-user/session workspace files
 
-# Metadata key stored inside generated JSON files so downstream tools know the language.
+# Metadata key stored in JSON outputs so downstream tools know the source language.
 JSON_SOURCE_LANGUAGE_KEY: str = "source_language"
 
 # =============================================================================
-# 2. SERVER & USER-TAILORED / PHONE ACCESS SETTINGS
+# 2. SERVER & PHONE/DESKTOP SETTINGS
 # =============================================================================
 APP_TITLE: str = "Word Indexer & Grounder"
 HOST: str = "0.0.0.0"
@@ -33,13 +33,9 @@ STORAGE_SECRET: str = "change-this-local-secret-in-production"
 # =============================================================================
 DEFAULT_SOURCE_LANGUAGE: str = "es"
 DEFAULT_USE_SAFE_OCR: bool = True
-DEFAULT_SAVE_TXT: bool = True
+DEFAULT_MAX_LINE_CHARS: int = 160  # Split long sentence lines near a middle comma
 
-# Maximum characters per chunk fed to Ollama when scanning/correcting .txt piece by piece.
-# Kept small so context windows stay tight and outputs remain reproducible.
-DEFAULT_TXT_CHUNK_CHARS: int = 1800
-
-# Allowed word categories produced during simultaneous categorization & grounding.
+# Allowed categories for simultaneous word categorization & grounding.
 WORD_CATEGORIES: tuple[str, ...] = (
     "adjectives",
     "nouns",
@@ -66,13 +62,14 @@ OLLAMA_BASE_URL: str = "http://localhost:11434"
 OLLAMA_TIMEOUT_SECONDS: int = 120
 OLLAMA_CONNECT_TIMEOUT_SECONDS: int = 5
 
-# Dedicated configuration for scanning .txt piece by piece and fixing parsing/OCR mistakes
-# while preserving `=== locator ===` markers.
+# Dedicated model & parameters for scanning text 3 lines at a time and rewriting the middle line.
 OLLAMA_TXT_SCAN_CONFIG: dict[str, Any] = {
     "model": "granite4.2:3b",
     "system_prompt": (
-        "You are a careful text-cleaning assistant fixing OCR and document-extraction "
-        "parsing mistakes without rewriting prose or altering '=== locator ===' markers."
+        "You are a precise text-cleaning and formatting assistant. "
+        "You receive a 3-line context window and rewrite ONLY the target middle line "
+        "to fix split words, OCR/parsing artifacts, and inappropriate underscores while "
+        "preserving meaning and context."
     ),
     "think": False,
     "options": {
@@ -80,16 +77,16 @@ OLLAMA_TXT_SCAN_CONFIG: dict[str, Any] = {
         "top_p": 0.85,
         "top_k": 20,
         "repeat_penalty": 1.05,
-        "num_predict": 2048,
+        "num_predict": 512,
     },
 }
 
-# Dedicated configuration for simultaneous word categorization & bilingual grounding.
+# Dedicated model & parameters for simultaneous word categorization & bilingual grounding.
 OLLAMA_GROUNDING_CONFIG: dict[str, Any] = {
     "model": "granite4.2:3b",
     "system_prompt": (
         "You are a precise lexicographer, morphologist, and bilingual translator. "
-        "Always return strictly valid JSON matching the requested schema."
+        "Always output strictly valid JSON matching the requested schema."
     ),
     "think": False,
     "options": {

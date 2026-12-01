@@ -1,4 +1,4 @@
-"""Main NiceGUI entry point serving the user-tailored pipeline to laptop and phone."""
+"""Main NiceGUI entry point serving the phone-friendly, user-tailored pipeline."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def get_local_ip() -> str:
 
 
 def shared_header() -> None:
-    """Render a clean top header tailored for mobile and desktop browsers."""
+    """Render a clean header suited for both phone screens and desktop browsers."""
     with ui.header().classes("items-center justify-between q-px-md"):
         ui.label(APP_TITLE).classes("text-subtitle1 sm:text-h6 font-bold")
         ui.badge("Phone + Desktop Ready", color="secondary").props("outline")
@@ -39,7 +39,7 @@ def shared_header() -> None:
 
 @ui.page("/")
 def index_page() -> None:
-    """Primary route serving the unified loader & grounding pipeline."""
+    """Serve the unified loader, chapter scanner, and grounding page."""
     shared_header()
     with ui.column().classes("w-full max-w-2xl mx-auto q-pa-sm sm:q-pa-md"):
         render_loader_page(
@@ -51,7 +51,7 @@ def index_page() -> None:
 
 
 def main() -> None:
-    """Create required folders, display mobile/desktop access URLs, and launch NiceGUI."""
+    """Ensure required directories exist, print access URLs, and start NiceGUI."""
     for folder in (UPLOAD_DIR, TXT_DIR, OUTPUT_DIR, STOP_WORDS_DIR, USERS_DIR):
         folder.mkdir(parents=True, exist_ok=True)
 
