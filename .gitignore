@@ -1,12 +1,12 @@
 # Ignore the following files and directories
 
 .venv/
-data/pdfs
-data/texts
-data/users
-data/jsons
+data/pdfs/
+data/texts/
+data/users/
+data/jsons/
+data/uploads/
+data/secrets/
 
-output_json
-stop_words
-uploads
-
+# Ignore Python cache files
+__pycache__/

@@ -1,11 +1,6 @@
-pymupdf 
-requests
-python-docx
-ebooklib
-bs4
-ebooklib
-regex 
-nicegui
-autocorrect
-spacy
-pyspellchecker
+nicegui>=2.0.0
+pymupdf>=1.24.0
+python-docx>=1.1.0
+ebooklib>=0.18
+beautifulsoup4>=4.12.0
+regex>=2024.0.0

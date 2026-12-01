@@ -1,30 +1,29 @@
-README.md (new)
-markdown
+# Word Indexer & Grounder
 
-# DuoReado — Book Language Trainer
+A user-tailored NiceGUI web app accessible from both desktop and mobile browsers, backed by a local **Ollama** instance.
 
-Turn any PDF book into a personal vocabulary trainer and a *readable* chapter
-viewer, powered by a local Ollama LLM. Runs entirely offline.
+## Directory Layout
 
-- **PC app** (Tkinter) for importing PDFs, browsing words, practising, reading.
-- **Phone app** (single-page HTML served by a small Python HTTP bridge) for
-  practising on the sofa.
-- **Shared state**: `BookIndex` (from the PDF) is regenerable; `UserProgress`
-  (per user) is never lost when a book is re-ingested.
+- `data/uploads/` — Uploaded source documents (`.pdf`, `.docx`, `.doc`, `.epub`, `.md`, `.txt`, etc.)
+- `data/texts/` — Extracted and Ollama-scanned `.txt` files with `=== locator ===` headers preserved
+- `data/jsons/` — Word indexes, first-appearance chapter splits, and grounded chapter JSONs
+- `data/granted/` — Granted/structural word JSON files (e.g. `granted_es.json`)
+- `data/users/` — User/session directory
 
----
+## Pipeline Order
 
-## Quick start
+1. **Load File (or Pre-Extracted JSON):** Upload a source document to run the full text pipeline, or upload a valid `{word: [locator1, ...]}` JSON to skip `.txt` extraction and Ollama `.txt` scanning.
+2. **Extract `.txt` & Safe OCR:** Saves segments with `=== locator ===` markers into `data/texts/`. Optional `safe_ocr` joins hyphenated line breaks without aggressive dictionary autocorrect (`spacy` and `pyspellchecker` are not used).
+3. **Ollama `.txt` Piece-by-Piece Scan:** Splits `.txt` segments into bounded chunks (`DEFAULT_TXT_CHUNK_CHARS`) so Ollama stays within a small context window while preserving `=== locator ===` headers.
+4. **Word Index & Granted Filter:** Builds `{word: [locations]}` and filters out words present in `granted_<lang>.json` (showing a warning if no granted file is found).
+5. **Manual Chapter Split:** Define chapter start positions (1-based index or locator name) and build the first-appearance word index.
+6. **Simultaneous Categorization & Grounding:** Uses Ollama word-by-word to assign one of `adjectives`, `nouns`, `verbs`, `adverbs`, `names`, `other` together with `lemma`, `variants`, `explanation_<lang>`, `edge_cases_<lang>`, `translation(s)`, `explanation_en`, `edge_cases_en`, and `semantic_keywords`, saving progressively with Start/Stop control and a JSON popup editor.
+
+## Running
 
 ```bash
-# 1. Install dependencies
 pip install -r requirements.txt
-python -m spacy download en_core_web_sm      # add other langs as needed
-ollama pull granite4.2:3b                    # or whichever model you like
-
-# 2a. Desktop app
+ollama serve
+ollama pull granite4.2:3b
 python app.py
-
-# 2b. Phone bridge (open http://<your-lan-ip>:8765 on the phone)
-python phone_bridge.py --host 0.0.0.0 --port 8765 --user alice
 ```
