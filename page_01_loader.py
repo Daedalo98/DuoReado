@@ -1,6 +1,9 @@
-"""Unified NiceGUI UI for the full pipeline with step-by-step disk tracking,
-.txt resume uploads at Step 3 and Steps 4-6, one-chapter-at-a-time processing with
-one progress bar per chapter, and separate files for diff inspection vs. resumable state.
+"""Unified NiceGUI UI for:
+- Steps 1 & 2: Upload document -> extract page-marked first .txt (safe OCR),
+- Step 3: Manual chapter split by pages -> save new sentence-line .txt (or upload .txt to resume),
+- Steps 4, 5 & 6 (no grounding): process ONE chapter at a time with one loading bar per chapter,
+  writing `<stem>_<chap>_after_llm.txt` for diffing and `<stem>_<chap>_checkpoint.json` to resume
+  next session, and building `<stem>_words_by_chapter.json` from `after_llm.txt` + `granted_<lang>.json`.
 """
 
 from __future__ import annotations
@@ -19,7 +22,6 @@ from config import (
     DEFAULT_USE_SAFE_OCR,
     LANGUAGE_CONFIGS,
     OLLAMA_BASE_URL,
-    OLLAMA_GROUNDING_CONFIG,
     OLLAMA_TXT_SCAN_CONFIG,
     TXT_DIR,
 )
@@ -35,8 +37,8 @@ from loading_functions import (
     parse_uploaded_chapter_lines_txt,
     process_chapters_one_by_one,
     resolve_page_input,
-    save_json_file,
     safe_slug,
+    save_json_file,
     supported_extensions,
 )
 
@@ -77,7 +79,9 @@ def render_loader_page(
     stop_words_dir: Path,
     txt_dir: Path = TXT_DIR,
 ) -> None:
-    """Render the complete checkpoint-tracked pipeline UI."""
+    """Render the pipeline UI with per-chapter progress bars, diff-ready after_llm.txt,
+    checkpoint resume files, .txt resume uploads, and under-the-hood notifications.
+    """
     upload_dir.mkdir(parents=True, exist_ok=True)
     output_dir.mkdir(parents=True, exist_ok=True)
     stop_words_dir.mkdir(parents=True, exist_ok=True)
@@ -96,30 +100,24 @@ def render_loader_page(
     state.setdefault("chapter_defs", [])
     state.setdefault("split_lines_txt_path", "")
     state.setdefault("chapter_lines", {})  # {chapter_name: [sentence_lines]}
-
     state.setdefault("words_by_chapter", {})
-    state.setdefault("grounded_chapter_data", {})
 
     state.setdefault("ollama_url", OLLAMA_BASE_URL)
     state.setdefault("txt_scan_model", str(OLLAMA_TXT_SCAN_CONFIG["model"]))
-    state.setdefault("grounding_model", str(OLLAMA_GROUNDING_CONFIG["model"]))
-
-    state.setdefault("popup_target_key", "grounded_chapter_data")
-    state.setdefault("popup_path_key", "grounded_json_path")
 
     run_stop_event = threading.Event()
     per_chap_bars: dict[str, ui.linear_progress] = {}
     per_chap_labels: dict[str, ui.label] = {}
 
     def _notify(msg: str, kind: str = "info") -> None:
-        """Send an explicit under-the-hood notification to the user."""
+        """Notify the user about what happens under the hood."""
         ui.notify(msg, type=kind)
 
     # =========================================================================
-    # POPUP JSON INSPECTOR & EDITOR
+    # POPUP JSON INSPECTOR & EDITOR (WORDS_BY_CHAPTER.JSON)
     # =========================================================================
     with ui.dialog() as json_dialog, ui.card().classes("w-full max-w-3xl q-pa-md"):
-        popup_title = ui.label("JSON Inspector & Editor").classes("text-h6 font-bold")
+        popup_title = ui.label("words_by_chapter.json Inspector").classes("text-h6 font-bold")
         popup_meta = ui.label("").classes("text-caption text-grey-7 q-mb-xs")
 
         with ui.scroll_area().classes("w-full h-96 border rounded q-pa-xs"):
@@ -131,48 +129,46 @@ def render_loader_page(
         async def save_popup_json() -> None:
             try:
                 updated = parse_edited_json_payload(json_editor.value or "{}")
-                t_key = state.get("popup_target_key", "grounded_chapter_data")
-                p_key = state.get("popup_path_key", "grounded_json_path")
-                state[t_key] = updated
-                p_str = state.get(p_key, "")
-                if p_str:
-                    await asyncio.to_thread(save_json_file, updated, p_str)
-                    _notify(f"Saved edited JSON to '{Path(p_str).name}'.", "positive")
+                state["words_by_chapter"] = updated
+                stem = str(state.get("doc_stem") or "document")
+                out_p = output_dir / f"{stem}_words_by_chapter.json"
+                await asyncio.to_thread(save_json_file, updated, out_p)
+                _notify(f"Saved '{out_p.name}' to disk.", "positive")
                 json_dialog.close()
             except Exception as exc:
                 _notify(f"Invalid JSON: {exc}", "negative")
 
         def download_popup_json() -> None:
-            p_str = state.get(state.get("popup_path_key", "grounded_json_path"), "")
-            if p_str and Path(p_str).exists():
-                ui.download(p_str)
-                _notify(f"Downloading '{Path(p_str).name}'.", "info")
+            stem = str(state.get("doc_stem") or "document")
+            out_p = output_dir / f"{stem}_words_by_chapter.json"
+            if out_p.exists():
+                ui.download(str(out_p))
+                _notify(f"Downloading '{out_p.name}'.", "info")
             else:
-                _notify("No saved JSON file found to download.", "warning")
+                _notify("No words_by_chapter.json file found on disk yet.", "warning")
 
         with ui.row().classes("w-full justify-end q-mt-md q-gutter-sm"):
             ui.button("Download JSON", on_click=download_popup_json, icon="download").props("outline")
             ui.button("Close", on_click=json_dialog.close).props("flat")
             ui.button("Save Changes", on_click=save_popup_json, icon="save").props("color=primary")
 
-    def open_popup(label: str, state_key: str, default_filename: str) -> None:
-        payload = state.get(state_key)
+    def open_words_json_popup() -> None:
+        payload = state.get("words_by_chapter") or {}
         if not payload:
-            _notify(f"No JSON generated yet for '{label}'.", "warning")
+            _notify("No words_by_chapter.json generated yet.", "warning")
             return
         stem = str(state.get("doc_stem") or "document")
-        file_path = output_dir / default_filename.format(stem=stem)
-        state["popup_target_key"] = state_key
-        state["popup_path_key"] = str(file_path)
-        popup_title.set_text(f"JSON Inspector — {label}")
-        popup_meta.set_text(f"Disk file: {file_path.name}")
+        out_p = output_dir / f"{stem}_words_by_chapter.json"
+        popup_title.set_text("words_by_chapter.json Inspector")
+        popup_meta.set_text(f"Disk file: {out_p.name}")
         json_editor.value = json.dumps(payload, ensure_ascii=False, indent=2)
         json_editor.update()
         json_dialog.open()
 
-    ui.label("Checkpoint-Tracked Loader, Chapter Scanner & Grounding Pipeline").classes("text-h5 font-bold")
+    ui.label("Chapter Word Indexer Pipeline").classes("text-h5 font-bold")
     ui.label(
-        "Every step saves progress to disk so uploading a file can resume without recomputing."
+        "1–2. Upload & extract page .txt → 3. Manual chapter split to new .txt (or resume via .txt) → "
+        "4–6. One chapter at a time (3-line Ollama scan → after_llm.txt + checkpoint → words_by_chapter.json + granted filter)."
     ).classes("text-body2 text-grey-7 q-mb-md")
 
     # =========================================================================
@@ -230,9 +226,8 @@ def render_loader_page(
                 state["chapter_lines"] = {}
                 state["split_lines_txt_path"] = ""
                 state["words_by_chapter"] = {}
-                state["grounded_chapter_data"] = {}
 
-                _notify(f"Saved upload '{filename}' to {upload_dir}. Extracting pages...", "info")
+                _notify(f"Saved '{filename}' to {upload_dir}. Extracting page-marked .txt...", "info")
                 pages_txt, pages = await asyncio.to_thread(
                     extract_first_txt_with_pages,
                     staged,
@@ -261,19 +256,21 @@ def render_loader_page(
     # STEP 3: MANUAL CHAPTER SPLIT -> NEW .TXT + UPLOAD VALID .TXT TO RESUME
     # =========================================================================
     with ui.card().classes("w-full q-pa-md q-mb-md"):
-        ui.label("Step 3 — Manual Chapter Split → Save New .txt (or Upload .txt to Resume)").classes(
+        ui.label("Step 3 — Manual Chapter Split → New .txt (or Upload .txt to Resume)").classes(
             "text-subtitle1 font-bold q-mb-xs"
         )
         ui.label(
             "Split chapters using page numbers/labels, save as a new sentence-line .txt file, "
-            "or upload a valid split/chapter .txt file to resume directly from here."
+            "or upload a valid .txt file to resume from here."
         ).classes("text-caption text-grey-7 q-mb-xs")
 
         chapters: list[dict[str, str]] = list(state.get("chapter_defs") or [])
         page_summary = ui.label("No page segments loaded yet.").classes("text-caption text-grey-7")
         range_preview = ui.label("").classes("text-caption text-grey-8 q-mt-xs")
         chapters_box = ui.column().classes("w-full q-gutter-sm q-mt-xs")
-        step3_log = ui.label("Step 3 output .txt not created yet.").classes("text-body2 text-grey-8 q-mt-xs break-all")
+        step3_log = ui.label("Step 3 output .txt not created yet.").classes(
+            "text-body2 text-grey-8 q-mt-xs break-all"
+        )
 
         def _get_pages() -> list[tuple[str, str]]:
             raw = state.get("page_segments") or []
@@ -295,7 +292,7 @@ def render_loader_page(
             chapters_box.clear()
 
             if not ordered:
-                page_summary.set_text("No pages loaded yet (or resumed directly from a split .txt).")
+                page_summary.set_text("No pages loaded yet (or resumed directly from a .txt).")
                 range_preview.set_text("")
                 return
 
@@ -373,7 +370,7 @@ def render_loader_page(
         async def save_step3_new_txt() -> None:
             pages = _get_pages()
             if not pages:
-                _notify("No page segments available. Upload a document or resume with a .txt.", "warning")
+                _notify("No page segments loaded. Upload a document or resume with a .txt.", "warning")
                 return
             if not chapters:
                 _notify("Add at least one chapter first.", "warning")
@@ -400,8 +397,8 @@ def render_loader_page(
             rebuild_per_chapter_bars(chap_lines)
             _notify(msg, "positive")
 
-        async def on_resume_txt_upload(e: events.UploadEventArguments) -> None:
-            """Upload a valid .txt file to resume from Step 3 (split lines ready for Step 4)."""
+        async def on_resume_from_step3_txt(e: events.UploadEventArguments) -> None:
+            """Upload a valid .txt file to resume from Step 3."""
             try:
                 filename, raw = await _read_upload(e)
                 if Path(filename).suffix.lower() != ".txt":
@@ -421,8 +418,8 @@ def render_loader_page(
 
                 total_lines = sum(len(ls) for ls in parsed_chap_lines.values())
                 msg = (
-                    f"Resumed from '{staged_txt.name}': loaded {len(parsed_chap_lines)} chapter(s) "
-                    f"and {total_lines} sentence lines (skipped earlier steps)."
+                    f"Resumed at Step 3 from '{staged_txt.name}': {len(parsed_chap_lines)} chapter(s), "
+                    f"{total_lines} lines ready."
                 )
                 step3_log.set_text(msg)
                 rebuild_per_chapter_bars(parsed_chap_lines)
@@ -439,8 +436,8 @@ def render_loader_page(
             ).props("color=secondary").classes("col")
 
         ui.upload(
-            label="Upload Valid .txt to Resume at Step 3 / Step 4",
-            on_upload=on_resume_txt_upload,
+            label="Upload Valid .txt to Resume at Step 3",
+            on_upload=on_resume_from_step3_txt,
             auto_upload=True,
             max_files=1,
         ).props("accept=.txt").classes("w-full q-mt-xs")
@@ -448,16 +445,16 @@ def render_loader_page(
         rebuild_chapters_ui()
 
     # =========================================================================
-    # STEPS 4, 5 & 6: ONE CHAPTER AT A TIME (PER-CHAPTER BAR + DIFF & RESUME FILES)
+    # STEPS 4, 5 & 6: ONE CHAPTER AT A TIME (NO GROUNDING, AFTER_LLM + CHECKPOINT)
     # =========================================================================
     with ui.card().classes("w-full q-pa-md q-mb-md"):
-        ui.label("Steps 4, 5 & 6 — Chapter-by-Chapter Scan, JSON Filter & Grounding").classes(
+        ui.label("Steps 4, 5 & 6 — Chapter-by-Chapter 3-Line Scan & words_by_chapter.json").classes(
             "text-subtitle1 font-bold q-mb-xs"
         )
         ui.label(
-            "Processes ONE chapter at a time with its own progress bar. Saves separate diff files "
-            "(*_before_llm.txt, *_after_llm.txt, *.diff) and resumable checkpoint/JSON files (*_checkpoint.json, "
-            "*_words_by_chapter.json, *_grounded.json)."
+            "Processes ONE chapter at a time with one progress bar per chapter. Saves "
+            "*_<chap>_after_llm.txt (for diffing) and *_<chap>_checkpoint.json (to stop & resume "
+            "next session), then builds *_words_by_chapter.json from after_llm.txt + granted_<lang>.json."
         ).classes("text-caption text-grey-7 q-mb-xs")
 
         with ui.row().classes("w-full items-center q-gutter-sm"):
@@ -475,15 +472,6 @@ def render_loader_page(
                 ),
             ).classes("col")
 
-            ui.input(
-                label="Grounding Model",
-                value=state.get("grounding_model", str(OLLAMA_GROUNDING_CONFIG["model"])),
-                on_change=lambda e: state.update(
-                    {"grounding_model": str(e.value or OLLAMA_GROUNDING_CONFIG["model"])}
-                ),
-            ).classes("col")
-
-        force_regen_switch = ui.switch("Re-ground already processed words", value=False)
         pipeline_log = ui.label("Idle. Ready to process chapters one by one.").classes(
             "text-body2 text-grey-8 q-mt-xs"
         )
@@ -504,17 +492,23 @@ def render_loader_page(
                 for chap_name, lines in chap_lines_map.items():
                     c_slug = safe_slug(chap_name)
                     ckpt_file = output_dir / f"{stem}_{c_slug}_checkpoint.json"
-                    ckpt_note = " | checkpoint found" if ckpt_file.exists() else ""
+                    after_file = txt_dir / f"{stem}_{c_slug}_after_llm.txt"
+                    status_bits: list[str] = []
+                    if ckpt_file.exists():
+                        status_bits.append("checkpoint saved")
+                    if after_file.exists():
+                        status_bits.append("after_llm.txt ready")
+                    suffix = f" ({', '.join(status_bits)})" if status_bits else ""
 
                     with ui.card().classes("w-full q-pa-sm bg-grey-1"):
                         lbl = ui.label(
-                            f"{chap_name} ({len(lines)} lines) — waiting{ckpt_note}"
+                            f"{chap_name} ({len(lines)} lines) — waiting{suffix}"
                         ).classes("text-caption font-bold text-grey-9")
                         bar = ui.linear_progress(value=0.0, show_value=False).classes("w-full q-mt-xs")
                         per_chap_labels[chap_name] = lbl
                         per_chap_bars[chap_name] = bar
 
-        async def on_resume_chapter_txt_upload(e: events.UploadEventArguments) -> None:
+        async def on_resume_steps_456_txt(e: events.UploadEventArguments) -> None:
             """Upload a valid .txt file to resume Steps 4-6 directly."""
             try:
                 filename, raw = await _read_upload(e)
@@ -540,17 +534,17 @@ def render_loader_page(
 
         ui.upload(
             label="Upload Valid .txt to Resume Steps 4–6",
-            on_upload=on_resume_chapter_txt_upload,
+            on_upload=on_resume_steps_456_txt,
             auto_upload=True,
             max_files=1,
         ).props("accept=.txt").classes("w-full q-mt-xs")
 
         async def test_ollama() -> None:
             url = str(state.get("ollama_url") or OLLAMA_BASE_URL).strip()
-            _notify(f"Checking Ollama connection at {url}...", "info")
+            _notify(f"Checking Ollama at {url}...", "info")
             try:
                 models = await asyncio.to_thread(check_ollama_connection, url)
-                msg = f"Ollama reachable. Available models: {', '.join(models) or 'none'}"
+                msg = f"Ollama reachable. Models: {', '.join(models) or 'none'}"
                 pipeline_log.set_text(msg)
                 _notify(msg, "positive")
             except Exception as exc:
@@ -560,12 +554,12 @@ def render_loader_page(
         async def start_chapter_pipeline() -> None:
             chap_lines_map: dict[str, list[str]] = dict(state.get("chapter_lines") or {})
             if not chap_lines_map:
-                # If user split pages in Step 3 without clicking "Save Split as New .txt", do it now.
                 pages = _get_pages()
                 if pages:
                     stem = str(state.get("doc_stem") or "document")
                     new_txt = txt_dir / f"{stem}_split_lines.txt"
                     max_chars = int(state.get("max_line_chars", DEFAULT_MAX_LINE_CHARS))
+                    _notify(f"Auto-saving split lines to '{new_txt.name}'...", "info")
                     _, chap_lines_map, saved_p = await asyncio.to_thread(
                         apply_chapter_split_and_save_txt,
                         pages,
@@ -575,7 +569,6 @@ def render_loader_page(
                     )
                     state["chapter_lines"] = chap_lines_map
                     state["split_lines_txt_path"] = str(saved_p)
-                    _notify(f"Auto-saved split lines to '{saved_p.name}'.", "info")
                 else:
                     _notify("Upload a document or a valid .txt file first.", "warning")
                     return
@@ -591,40 +584,36 @@ def render_loader_page(
             lang = str(state.get("doc_lang") or DEFAULT_SOURCE_LANGUAGE).strip().lower()
             max_chars = int(state.get("max_line_chars", DEFAULT_MAX_LINE_CHARS))
             base_url = str(state.get("ollama_url") or OLLAMA_BASE_URL).strip()
-
             scan_cfg = {
                 **OLLAMA_TXT_SCAN_CONFIG,
                 "model": str(state.get("txt_scan_model") or OLLAMA_TXT_SCAN_CONFIG["model"]).strip(),
-            }
-            ground_cfg = {
-                **OLLAMA_GROUNDING_CONFIG,
-                "model": str(state.get("grounding_model") or OLLAMA_GROUNDING_CONFIG["model"]).strip(),
             }
 
             granted_path = find_granted_json(lang, stop_words_dir=stop_words_dir)
             granted_words: set[str] | None = None
             if granted_path is not None:
                 granted_words = await asyncio.to_thread(load_granted_words, granted_path)
-                _notify(f"Loaded granted filter '{granted_path.name}' ({len(granted_words)} words).", "info")
+                _notify(f"Applying granted filter '{granted_path.name}' ({len(granted_words)} words).", "info")
             else:
-                warn = f"Warning: No granted JSON found in '{stop_words_dir}' for '{lang}'. Keeping all words."
-                _notify(warn, "warning")
+                _notify(
+                    f"Warning: No granted JSON found in '{stop_words_dir}' for '{lang}'. Keeping all words.",
+                    "warning",
+                )
 
             def _on_chapter_progress(info: dict[str, Any]) -> None:
                 chap_name = str(info.get("chapter") or "")
                 c_idx = int(info.get("chapter_index") or 1)
                 c_tot = int(info.get("chapter_total") or 1)
-                stage = str(info.get("stage") or "")
                 done = int(info.get("done") or 0)
                 tot = max(int(info.get("total") or 1), 1)
-                ratio = 1.0 if stage == "chapter_complete" else min(max(done / tot, 0.0), 1.0)
+                ratio = 1.0 if info.get("completed") else min(max(done / tot, 0.0), 1.0)
                 speed = float(info.get("speed") or 0.0)
                 eta_str = _format_eta(info.get("eta"))
                 detail = str(info.get("detail") or "")
 
                 bar_text = (
-                    f"[{c_idx}/{c_tot}] {chap_name} — {stage}: {done}/{tot} ({ratio * 100:.0f}%) "
-                    f"| {speed:.2f}/s | ETA {eta_str} | {detail}"
+                    f"[{c_idx}/{c_tot}] {chap_name}: {done}/{tot} lines ({ratio * 100:.0f}%) "
+                    f"| {speed:.2f} l/s | ETA {eta_str} | {detail}"
                 )
 
                 def _apply() -> None:
@@ -638,8 +627,8 @@ def render_loader_page(
                     _apply()
 
             try:
-                _notify("Starting chapter-by-chapter processing...", "info")
-                words_by_chap, grounded_data, stopped = await asyncio.to_thread(
+                _notify("Processing chapters one by one via 3-line Ollama scan...", "info")
+                words_by_chap, after_llm_map, stopped = await asyncio.to_thread(
                     process_chapters_one_by_one,
                     stem,
                     chap_lines_map,
@@ -649,19 +638,18 @@ def render_loader_page(
                     lang,
                     max_chars,
                     scan_cfg,
-                    ground_cfg,
                     base_url,
-                    bool(force_regen_switch.value),
                     run_stop_event,
                     _on_chapter_progress,
                 )
                 state["words_by_chapter"] = words_by_chap
-                state["grounded_chapter_data"] = grounded_data
+                state["chapter_lines"] = after_llm_map
 
+                words_json_file = output_dir / f"{stem}_words_by_chapter.json"
                 msg = (
-                    f"Stopped cleanly and saved checkpoint/diff files for '{stem}'."
+                    f"Stopped & saved checkpoint + '{words_json_file.name}' from after_llm.txt."
                     if stopped
-                    else f"Completed all chapters for '{stem}'. Diff & grounded files saved."
+                    else f"Completed chapters & saved '{words_json_file.name}' from after_llm.txt."
                 )
                 pipeline_log.set_text(msg)
                 _notify(msg, "warning" if stopped else "positive")
@@ -676,12 +664,12 @@ def render_loader_page(
         def request_stop() -> None:
             run_stop_event.set()
             stop_btn.disable()
-            _notify("Stop requested — finishing current item and saving checkpoint...", "info")
+            _notify("Stopping after current line — checkpoint & words_by_chapter.json will be saved...", "info")
 
         with ui.row().classes("w-full q-gutter-sm q-mt-xs"):
             ui.button("Test Ollama", on_click=test_ollama, icon="wifi_tethering").props("outline")
             start_btn = ui.button(
-                "Start Chapter-by-Chapter Pipeline",
+                "Start Chapter Pipeline",
                 on_click=start_chapter_pipeline,
                 icon="play_arrow",
             ).props("color=primary").classes("col")
@@ -692,26 +680,11 @@ def render_loader_page(
             ).props("color=negative outline").classes("col")
             stop_btn.disable()
 
-        with ui.row().classes("w-full q-gutter-sm q-mt-xs"):
-            ui.button(
-                "Inspect Chapter Word JSON",
-                on_click=lambda: open_popup(
-                    "First-Appearance Chapter Words",
-                    "words_by_chapter",
-                    "{stem}_words_by_chapter.json",
-                ),
-                icon="list_alt",
-            ).props("outline").classes("col")
-
-            ui.button(
-                "Inspect Grounded JSON",
-                on_click=lambda: open_popup(
-                    "Categorized & Grounded Chapter JSON",
-                    "grounded_chapter_data",
-                    "{stem}_grounded.json",
-                ),
-                icon="code",
-            ).props("outline").classes("col")
+        ui.button(
+            "Inspect words_by_chapter.json (Popup Editor)",
+            on_click=open_words_json_popup,
+            icon="list_alt",
+        ).props("outline").classes("w-full q-mt-xs")
 
         initial_chap_lines: dict[str, list[str]] = state.get("chapter_lines") or {}
         if initial_chap_lines:
