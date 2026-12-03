@@ -32,7 +32,13 @@ from config import (
     STEP3_MIN_KNOWN_WORDS,
     STEP3_SENTENCE_BUFFER_MAX,
     USERS_DIR,
+    STOP_WORDS_DIR,
+    language_folder_name, 
+    shared_language_data_dir, 
+    shared_enriched_words_file, 
+    shared_granted_words_file,
 )
+
 from paths import ensure_user_workspace, user_granted, user_jsons
 from setup_functions import load_enriched_words, load_user_profile
 from streamlit_auth import current_user
@@ -57,8 +63,6 @@ if not username:
     st.stop()
 
 ensure_user_workspace(username)
-OUTPUT_DIR = user_jsons(username)
-GRANTED_DIR = user_granted(username)
 
 MAX_LOG_ENTRIES = 80
 
@@ -77,6 +81,13 @@ ss.setdefault("train_trans_choice", "")
 ss.setdefault("train_flagged", False)
 ss.setdefault("train_warning", "")
 ss.setdefault("train_session_stats", {"completed": 0, "gap_correct": 0, "trans_correct": 0})
+
+OUTPUT_DIR = user_jsons(username)
+GRANTED_DIR = user_granted(username)
+
+_granted_file = shared_granted_words_file(ss.train_lang, data_dir=DATA_DIR, legacy_granted_dir=STOP_WORDS_DIR)
+GRANTED_DIR = _granted_file.parent if _granted_file else shared_language_data_dir(ss.train_lang, data_dir=DATA_DIR, create=False)
+ENRICHED_DIR = shared_enriched_words_file(ss.train_lang, data_dir=DATA_DIR, legacy_output_dir=OUTPUT_DIR, create_dir=True).parent
 
 # Thread-safe plain-Python shared state (never touches st.session_state inside background threads)
 if "train_bg_state" not in ss:
@@ -625,7 +636,12 @@ else:
         f"border-radius:6px;font-weight:800;'>{correct_lbl}</span>"
     )
 
-rendered_gap_sentence = str(item.get("sentence_with_gap") or "").replace("___", gap_html, 1)
+
+raw_gap_text = str(item.get("sentence_with_gap") or "")
+if "_____" in raw_gap_text:
+    rendered_gap_sentence = raw_gap_text.replace("_____", gap_html, 1)
+else:
+    rendered_gap_sentence = raw_gap_text.replace("___", gap_html, 1)
 
 st.markdown(
     f"""

@@ -450,7 +450,6 @@ def build_gap_options_from_userfile(
     r.shuffle(options)
     return options
 
-
 def generate_training_sentence_item(
     profile: dict[str, Any],
     lang: str,
@@ -462,7 +461,10 @@ def generate_training_sentence_item(
     base_url: str = OLLAMA_BASE_URL,
     rng: random.Random | None = None,
 ) -> dict[str, Any]:
-    """Generate one validated gap sentence + 8 gap options + 8 translation options."""
+    """Generate 8 distinct candidate sentences from known + granted + poorly-known target word,
+    select 1 sentence with `" _____"` for the gap exercise, and translate all 8 sentences
+    so the 8 translation choices use 1 right translation + translations from the other sentences.
+    """
     r = rng or random
     lang_code = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
     lang_label = LANGUAGE_CONFIGS.get(lang_code, {}).get("label", lang_code)
@@ -489,10 +491,8 @@ def generate_training_sentence_item(
     t_cfg = translate_config or OLLAMA_STEP3_TRANSLATE_CONFIG
 
     last_reason = ""
-    gap_sentence = ""
-    completed_sentence = ""
-    correct_form = target_word
-    tokens: list[str] = []
+    valid_candidates: list[dict[str, Any]] = []
+    raw_eight_sentences: list[str] = []
 
     max_attempts = int(STEP3_GEN_RETRIES) + 1
     for attempt in range(1, max_attempts + 1):
@@ -500,84 +500,140 @@ def generate_training_sentence_item(
         min_w = STEP3_LENIENT_MIN_SENTENCE_WORDS if lenient else STEP3_MIN_SENTENCE_WORDS
 
         prompt = f"""Language: {lang_label} ({lang_code})
-Target lesser-known word (MUST appear as the single gap `___`): "{target_word}" (lemma: "{target_lemma}")
-Preferred well-known words (pick a natural subset, do not force all): {", ".join(top_words)}
-Allowed function/helper words from granted list (optional): {", ".join(sorted(list(granted))[:40]) or "(none)"}
-Sentence length: {min_w} to {STEP3_MAX_SENTENCE_WORDS} words.
+Poorly-known target word (MUST appear in EVERY sentence): "{target_word}" (lemma: "{target_lemma}")
+Pool of well-known words: {", ".join(top_words)}
+Pool of granted words: {", ".join(sorted(list(granted))[:60]) or "(none)"}
+Sentence length: {min_w} to {STEP3_MAX_SENTENCE_WORDS} words each.
 
 Strict rules:
-1. Write ONE natural sentence in {lang_label} with a single gap `___` where the target word belongs.
-2. Every word in the completed sentence MUST come from the allowed pool (well-known user words, granted words, or inflected form of "{target_lemma}"). Do NOT invent outside words.
-3. Return STRICT JSON only:
-   {{"sentence": "... ___ ...", "target_form": "<inflected word filling ___>", "context_words": ["..."]}}"""
+1. Generate 8 DIFFERENT natural sentences in {lang_label}.
+2. Each sentence MUST include "{target_word}" and use ONLY words from the well-known pool, granted pool, or "{target_word}"/"{target_lemma}".
+3. Do NOT write blanks or underscores in the sentences; write normal words.
+4. Return STRICT JSON only:
+   {{"sentences": ["<sentence 1>", "<sentence 2>", "<sentence 3>", "<sentence 4>", "<sentence 5>", "<sentence 6>", "<sentence 7>", "<sentence 8>"]}}"""
 
         try:
             data = _call_step3_ollama(prompt=prompt, step_config=s_cfg, base_url=base_url)
-            raw_sent = str(data.get("sentence") or "")
-            raw_form = str(data.get("target_form") or target_word)
-            g_sent, c_sent, c_form = _ensure_single_gap(raw_sent, target_word, raw_form)
-            attempt_allowed = set(allowed_words) | {c_form}
-            ok, reason, toks = _validate_sentence_vocabulary(
-                completed_sentence=c_sent,
-                allowed_words=attempt_allowed,
-                min_words=min_w,
-                max_words=STEP3_MAX_SENTENCE_WORDS,
-            )
-            if ok:
-                gap_sentence = g_sent
-                completed_sentence = c_sent
-                correct_form = c_form
-                tokens = toks
+            raw_list = data.get("sentences")
+            if not isinstance(raw_list, list) or not raw_list:
+                raise ValueError("Expected non-empty 'sentences' list from sentence generator.")
+
+            deduped_raw: list[str] = []
+            seen_raw: set[str] = set()
+            for entry in raw_list:
+                s_clean = re.sub(r"\s+", " ", str(entry or "").strip().strip('"').strip("'"))
+                if s_clean and s_clean.lower() not in seen_raw:
+                    seen_raw.add(s_clean.lower())
+                    deduped_raw.append(s_clean)
+
+            validated: list[dict[str, Any]] = []
+            for s_clean in deduped_raw[:8]:
+                try:
+                    g_sent, c_sent, c_form = _find_and_replace_target_with_gap(
+                        raw_sentence=s_clean,
+                        target_word=target_word,
+                        target_lemma=target_lemma,
+                    )
+                    attempt_allowed = set(allowed_words) | {c_form}
+                    ok, reason, toks = _validate_sentence_vocabulary(
+                        completed_sentence=c_sent,
+                        allowed_words=attempt_allowed,
+                        min_words=min_w,
+                        max_words=STEP3_MAX_SENTENCE_WORDS,
+                    )
+                    if ok:
+                        validated.append({
+                            "gap_sentence": g_sent,
+                            "completed_sentence": c_sent,
+                            "correct_form": c_form,
+                            "tokens": toks,
+                        })
+                    else:
+                        last_reason = reason
+                except Exception as exc:
+                    last_reason = str(exc)
+
+            if validated:
+                raw_eight_sentences = deduped_raw[:8]
+                valid_candidates = validated
                 break
-            last_reason = reason
         except Exception as exc:
             last_reason = str(exc)
 
-    if not completed_sentence:
+    if not valid_candidates:
         raise RuntimeError(
-            f"Could not generate a valid sentence for '{target_word}' after {STEP3_GEN_RETRIES} attempts "
+            f"Could not generate valid sentences for '{target_word}' after {STEP3_GEN_RETRIES} attempts "
             f"({last_reason}). Expand your vocabulary on the Setup page to generate more sentences."
         )
 
-    correct_translation = f"[{completed_sentence}]"
-    wrong_translations: list[str] = []
+    # Pick 1 validated sentence for the gap-filling exercise
+    chosen = r.choice(valid_candidates)
+    gap_sentence = chosen["gap_sentence"]
+    completed_sentence = chosen["completed_sentence"]
+    correct_form = chosen["correct_form"]
+    tokens = chosen["tokens"]
+
+    # Ensure we have up to 8 sentences for the translation model (chosen + other candidates/raw sentences)
+    sentences_to_translate: list[str] = [completed_sentence]
+    seen_to_tr: set[str] = {completed_sentence.lower()}
+    for pool_list in (
+        [c["completed_sentence"] for c in valid_candidates],
+        raw_eight_sentences,
+    ):
+        for s_txt in pool_list:
+            norm_s = re.sub(r"\s+", " ", str(s_txt or "").strip())
+            if norm_s and norm_s.lower() not in seen_to_tr:
+                seen_to_tr.add(norm_s.lower())
+                sentences_to_translate.append(norm_s)
+            if len(sentences_to_translate) >= STEP3_OPTION_COUNT:
+                break
+        if len(sentences_to_translate) >= STEP3_OPTION_COUNT:
+            break
+
+    # Call translator model to translate all sentences
+    translated_map: dict[str, str] = {}
     for _ in range(max(1, int(STEP3_TRANSLATE_RETRIES))):
         try:
             t_data = _call_step3_ollama(
                 prompt=f"""Source language: {lang_label} ({lang_code})
-Sentence: "{completed_sentence}"
+Translate EVERY sentence below accurately into English.
+Sentences:
+{json.dumps(sentences_to_translate, ensure_ascii=False, indent=2)}
 
-Translate the sentence accurately into English and provide 7 distinct, plausible but incorrect English translations.
 Return STRICT JSON only:
-{{"translation": "<correct English>", "wrong_translations": ["<w1>", "<w2>", "<w3>", "<w4>", "<w5>", "<w6>", "<w7>"]}}""",
+{{"translations": ["<en 1>", "<en 2>", ...]}}""",
                 step_config=t_cfg,
                 base_url=base_url,
             )
-            tr = str(t_data.get("translation") or "").strip()
-            wrongs_raw = t_data.get("wrong_translations") or []
-            wrongs: list[str] = []
-            seen_tr = {tr.lower()} if tr else set()
-            if isinstance(wrongs_raw, list):
-                for item in wrongs_raw:
-                    w_txt = str(item or "").strip()
-                    if w_txt and w_txt.lower() not in seen_tr:
-                        seen_tr.add(w_txt.lower())
-                        wrongs.append(w_txt)
-            if tr and len(wrongs) >= STEP3_OPTION_COUNT - 1:
-                correct_translation = tr
-                wrong_translations = wrongs[: STEP3_OPTION_COUNT - 1]
-                break
-            if tr:
-                correct_translation = tr
-                wrong_translations = wrongs
+            raw_trs = t_data.get("translations")
+            if isinstance(raw_trs, list) and raw_trs:
+                for src_s, en_s in zip(sentences_to_translate, raw_trs):
+                    en_clean = str(en_s or "").strip()
+                    if en_clean:
+                        translated_map[src_s] = en_clean
+                if completed_sentence in translated_map and len(translated_map) >= 2:
+                    break
         except Exception:
             continue
 
+    correct_translation = translated_map.get(completed_sentence) or f"[{completed_sentence}]"
+    wrong_translations: list[str] = []
+    seen_opt_lower: set[str] = {correct_translation.lower()}
+
+    for src_s in sentences_to_translate[1:]:
+        cand_tr = str(translated_map.get(src_s) or "").strip()
+        if cand_tr and cand_tr.lower() not in seen_opt_lower:
+            seen_opt_lower.add(cand_tr.lower())
+            wrong_translations.append(cand_tr)
+        if len(wrong_translations) >= STEP3_OPTION_COUNT - 1:
+            break
+
     pad_i = 1
     while len(wrong_translations) < STEP3_OPTION_COUNT - 1:
-        cand = f"Alternative meaning #{pad_i}"
-        if cand.lower() not in {correct_translation.lower(), *(x.lower() for x in wrong_translations)}:
-            wrong_translations.append(cand)
+        filler = f"Alternative translation #{pad_i}"
+        if filler.lower() not in seen_opt_lower:
+            seen_opt_lower.add(filler.lower())
+            wrong_translations.append(filler)
         pad_i += 1
 
     translation_options = [{"label": correct_translation, "is_correct": True}] + [
@@ -595,7 +651,7 @@ Return STRICT JSON only:
         rng=r,
     )
 
-    unique_sentence_words = []
+    unique_sentence_words: list[str] = []
     seen_sw: set[str] = set()
     for tok in tokens:
         if tok not in seen_sw:
@@ -610,6 +666,7 @@ Return STRICT JSON only:
         "correct_gap_form": correct_form,
         "sentence_with_gap": gap_sentence,
         "completed_sentence": completed_sentence,
+        "candidate_sentences": sentences_to_translate,
         "sentence_words": unique_sentence_words,
         "context_words": [w for w in unique_sentence_words if w != correct_form and w not in granted],
         "gap_options": gap_options,
@@ -618,6 +675,52 @@ Return STRICT JSON only:
         "is_mistake_review": False,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+
+
+def _find_and_replace_target_with_gap(
+    raw_sentence: str,
+    target_word: str,
+    target_lemma: str,
+) -> tuple[str, str, str]:
+    """Find `target_word` (or a closely matching inflected token) in `raw_sentence`
+    and replace its first occurrence with `" _____"`.
+
+    Returns `(gap_sentence, completed_sentence, matched_surface_word)`.
+    Raises `ValueError` if no matching target occurrence is found so retry logic triggers.
+    """
+    cleaned = re.sub(r"\s+", " ", (raw_sentence or "").strip().strip('"').strip("'"))
+    if not cleaned:
+        raise ValueError("Empty sentence from Ollama.")
+
+    t_norm = normalize_word(target_word)
+    l_norm = normalize_word(target_lemma)
+    candidates = [c for c in (t_norm, l_norm) if c]
+    if not candidates:
+        raise ValueError("Missing target word and lemma.")
+
+    # 1. Exact word-boundary match for target_word or target_lemma
+    for cand in candidates:
+        match = re.search(rf"(?<!\w){re.escape(cand)}(?!\w)", cleaned, flags=re.IGNORECASE)
+        if match:
+            matched_surface = normalize_word(match.group(0)) or cand
+            gap_sentence = cleaned[: match.start()] + " _____" + cleaned[match.end() :]
+            completed_sentence = cleaned[: match.start()] + matched_surface + cleaned[match.end() :]
+            return gap_sentence, completed_sentence, matched_surface
+
+    # 2. Fallback: match a token sharing a 4+ char stem (handles simple inflections/plurals)
+    stems = {c[: max(4, len(c) - 2)] for c in candidates if len(c) >= 4}
+    if stems:
+        for m in re.finditer(r"\b\w+\b", cleaned, flags=re.UNICODE):
+            tok_norm = normalize_word(m.group(0))
+            if any(tok_norm.startswith(st) for st in stems):
+                matched_surface = tok_norm
+                gap_sentence = cleaned[: m.start()] + " _____" + cleaned[m.end() :]
+                completed_sentence = cleaned[: m.start()] + matched_surface + cleaned[m.end() :]
+                return gap_sentence, completed_sentence, matched_surface
+
+    raise ValueError(
+        f"Target word '{target_word}' (lemma '{target_lemma}') not found in generated sentence."
+    )
 
 
 # =============================================================================

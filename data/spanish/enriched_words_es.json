@@ -1,0 +1,2024 @@
+{
+  "source_language": "es",
+  "words": {
+    "aureliano": {
+      "lemma": "aureliano",
+      "category": "name",
+      "variations": [
+        {
+          "form": "aureliano",
+          "notes": "Nombre propio; se refiere a una persona con apellido o nombre propio, sin variaciones típicas en inflexión."
+        }
+      ],
+      "explanation_original": "La palabra 'aureliano' es un nombre propio (nombre) en español. Se usa como nombre de personas (por ejemplo, un apellido o nombre completo), no como verbo, adverbio, adjetivo, pronombre ni como término no válido. No presenta inflexiones típicas; su uso está limitado a nombres personales. No es un término OCR ni tiene usos especiales en contextos técnicos.",
+      "translations_en": [
+        "Aureliano is a personal name (e.g., a surname or full name).",
+        "It refers to a person's name; not used as a verb, adjective, or other grammatical form."
+      ],
+      "explanation_en": "This word is a proper noun (name) in Spanish. It is always used as a personal name—like a surname or full name—for people. For example, 'Aureliano' could be someone's first or last name. It does not function as a verb, adjective, adverb, pronoun, or other grammatical category. There are no typical inflections (changes in spelling or form) because it is a fixed personal name. It cannot appear in technical contexts or OCR data; its only valid use is as a person's name.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "había": {
+      "lemma": "haber",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "había",
+          "notes": "Conjugación en pretérito imperfecto de 'haber' (pasado imperfecto). Se usa para indicar una acción pasada en el pasado."
+        },
+        {
+          "form": "hubo",
+          "notes": "Conjugación en pretérito perfecto simple de 'haber'. Indica que algo ocurrió en el pasado, sin enfocarse en la acción misma."
+        }
+      ],
+      "explanation_original": "La forma 'había' es la conjugación del verbo 'haber' en pretérito imperfecto (pasado imperfecto). Se utiliza para describir una situación o evento que ocurrió en el pasado, como parte de una oración narrativa. Por ejemplo: \"Había hambre\" (Hubo hambre). No es un adverbio, adjetivo, pronombre ni nombre propio; es una forma verbal específica del verbo 'haber'. En contextos de OCR o errores tipográficos, no se considera una variante válida. Es una palabra válida y gramaticalmente correcta en español.",
+      "translations_en": [
+        "There was hunger.",
+        "There was a situation that happened in the past."
+      ],
+      "explanation_en": "The verb 'había' is a past imperfect form of 'haber' (to have). It describes a past state or event, often used to indicate what existed or was true at a particular time. For example, \"Había hambre\" means \"There was hunger.\" This is not an adverb, adjective, pronoun, or noun; it's a specific verb form. In narrative sentences, it helps set the past context without focusing on the action itself. It is grammatically correct and commonly used in Spanish storytelling.",
+      "flagged": true,
+      "flag_reports": [
+        {
+          "timestamp": "2026-12-02T16:56:08+00:00",
+          "reported_by": "andrea",
+          "chapter": "__ALL__",
+          "note": "Reported via Report Previous Word button."
+        }
+      ]
+    },
+    "era": {
+      "lemma": "era",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "la era",
+          "notes": "La forma plural y la forma usada en contextos literarios o históricos."
+        },
+        {
+          "form": "eras",
+          "notes": "Forma plural activa, usada en oraciones con verbo transitivo."
+        }
+      ],
+      "explanation_original": "La palabra 'era' es un sustantivo que denota un período histórico o una época determinada. En español, se usa como sustantivo neutro para referirse a una era de tiempo (por ejemplo: 'la era dorada', 'la era nuclear'). No tiene inflexiones verbales; solo aparece en formas nominales. No es un adverbio, verbo, adjetivo, pronombre ni nombre propio. No es un término OCR o error tipográfico.",
+      "translations_en": [
+        "an era",
+        "a historical period"
+      ],
+      "explanation_en": "The word 'era' is a noun that means a distinct period of time in history. It refers to specific eras such as the golden age or nuclear era, often used in phrases like 'the era of...' or with descriptive terms (e.g., 'the golden era'). In Spanish, it appears as a neutral noun without verb inflections; common plural forms are 'la era' (singular) and 'eras' (plural active). It is not an adverb, verb, adjective, pronoun, or proper name. It does not appear in OCR errors or typos.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "ursula": {
+      "lemma": "ursula",
+      "category": "name",
+      "variations": [
+        {
+          "form": "ursula",
+          "notes": "Nombre propio femenino de origen latino, usado como nombre en español."
+        }
+      ],
+      "explanation_original": "Ursula es un nombre propio femenino de origen latino, utilizado como nombre en español. No tiene inflexiones típicas en español; se trata de un nombre estático que se mantiene sin cambios en diferentes contextos (nombre propio). No es una palabra común en español ni presenta variaciones gramaticales significativas.",
+      "translations_en": [
+        "Ursula is a female given name of Latin origin, commonly used as a proper name in Spanish.",
+        "Ursula means 'bear' in Latin; it's a traditional feminine name in many languages, including Spanish."
+      ],
+      "explanation_en": "Ursula is a proper name (name propio) that does not change form across different contexts. It remains the same word regardless of usage—e.g., as a person's name, title, or character name. Unlike common nouns in Spanish, it has no grammatical variations (no plural, gender shifts, etc.). It is static and consistently used as a fixed proper noun. In Spanish, it is treated like any other proper name; you would not conjugate or inflect it like regular verbs or adjectives.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "arcadio": {
+      "lemma": "arcadio",
+      "category": "name",
+      "variations": [
+        {
+          "form": "arcadio",
+          "notes": "Forma nominal estándar; se refiere a un lugar o entorno idípto y hermoso, típico de la literatura clásica."
+        }
+      ],
+      "explanation_original": "La palabra 'arcadio' en español es un nombre propio que designa un lugar o entorno natural hermoso, inspirado en el concepto clásico de arcadia. Se usa como sustantivo (por ejemplo: 'el arcadio', 'vivir en el arcadio'), y no tiene uso verbal directo en español. No es una palabra común derivada de inflexiones; se trata de un término específico, a veces usado en contextos literarios o poéticos. No es un error OCR ni una variante válida en forma modificada.",
+      "translations_en": [
+        "Arcadia",
+        "a beautiful, idyllic place or environment",
+        "an ideal natural setting"
+      ],
+      "explanation_en": "In Spanish, 'arcadio' is a proper noun referring to a beautiful, idyllic natural place or environment, inspired by the classical concept of Arcadia. It functions as a noun (e.g., 'the arcadio', 'to live in the arcadio'), not as a verb. It does not have common verbal uses and is not derived from inflections; it's a specific term often used in literary or poetic contexts. For example, you might say \"I dream of an arcadio\" to describe a peaceful, idealized setting.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "casa": {
+      "lemma": "casa",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "casa",
+          "notes": "La forma base y más común; se refiere a una vivienda habitual."
+        },
+        {
+          "form": "casas",
+          "notes": "Plural de casa; indica varias viviendas."
+        },
+        {
+          "form": "caso",
+          "notes": "No es una variante válida en español; puede ser error o confusión con 'caso' (caso legal)."
+        }
+      ],
+      "explanation_original": "La palabra 'casa' en español es un sustantivo que denota una vivienda habitual, ya sea doméstica o de uso específico (por ejemplo, casa de familia, casa de invitados). Es un término común y ampliamente utilizado en contextos cotidianos, literarios y formales. No tiene formas verbales ni adverbiales directas; su uso está bien definido y no presenta casos de OCR o errores frecuentes. Las variantes válidas son 'casa' (singular) y 'casas' (plural). No se considera un adjetivo, pronombre, verbo ni nombre propio en el contexto dado.",
+      "translations_en": [
+        "house",
+        "home"
+      ],
+      "explanation_en": "The word 'casa' means a dwelling place where people live. It can refer to a single house or multiple houses (e.g., 'casas' for several). In Spanish, it is always used as a noun and does not change form like English verbs or adjectives. Common contexts include everyday life, family homes, guest houses, etc. The term is clear, widely understood, and rarely ambiguous.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "josé": {
+      "lemma": "josé",
+      "category": "name",
+      "variations": [
+        {
+          "form": "josé",
+          "notes": "Forma escrita estándar en español para el nombre de personas, especialmente en países hispanohablantes. Se escribe con tilde y se trata como un nombre propio."
+        }
+      ],
+      "explanation_original": "José es un nombre propio (nombre) en español, utilizado como nombre de persona. No es un verbo, adverbio, sustantivo, adjetivo, pronombre ni una palabra no-palabra. Se escribe con tilde y se trata como un nombre propio; puede aparecer en contextos personales, literarios o culturales. No tiene inflexiones típicas de verbos o sustantivos; su uso está restringido a referirse a personas con ese nombre.",
+      "translations_en": [
+        "José is a proper name used for people.",
+        "José means 'the name of a person' in Spanish."
+      ],
+      "explanation_en": "José is a personal name, not a verb, adverb, noun, adjective, pronoun, or other non-word. It is written with a tilde (e.g., José) and treated as a proper noun. It refers specifically to a person's identity and cannot be used in grammatical contexts like verbs or adjectives. It appears in personal, literary, or cultural contexts but does not change form; its meaning remains fixed to denote that particular individual.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "fue": {
+      "lemma": "fue",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "fue",
+          "notes": "Forma pasiva simple del verbo ser en pretérito perfecto. Se usa para indicar que alguien o algo fue en el pasado."
+        }
+      ],
+      "explanation_original": "El verbo 'fue' es la forma pasiva simple del verbo 'ser' en español. Indica que una acción ocurrió en el pasado desde la perspectiva de un sujeto (por ejemplo, 'Él fue a la escuela'). No es un sustantivo, adjetivo, pronombre ni nombre propio; es una forma verbal válida. No tiene usos adverbiales o de OCR relevantes.",
+      "translations_en": [
+        "was",
+        "went"
+      ],
+      "explanation_en": "The verb 'fue' is the simple past passive form of the Spanish verb 'ser'. It means that someone or something happened in the past from a perspective (e.g., 'He went to school'). It is not a noun, adjective, pronoun, or proper name; it's a valid verbal form. There are no adverbial or OCR uses.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "buendia": {
+      "lemma": "buendia",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "buendia",
+          "notes": "Forma base y más común del sustantivo. Se refiere a una situación de deterioro o deterioro progresivo."
+        },
+        {
+          "form": "buendías",
+          "notes": "Plural irregular, usada en contextos literarios o regionales para indicar múltiples casos de deterioro."
+        }
+      ],
+      "explanation_original": "La palabra 'buendia' es un sustantivo que describe una condición de deterioro progresivo, especialmente en objetos, estructuras o situaciones sociales. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio en el sentido genérico. Se usa típicamente en contextos literarios, históricos o regionales para indicar una decadencia gradual. No tiene usos formales en gramática estándar; si aparece en OCR o notas de texto, debe interpretarse como un término cultural o regional.",
+      "translations_en": [
+        "decay",
+        "deterioration",
+        "decline"
+      ],
+      "explanation_en": "Buendia is a noun meaning a gradual condition of deterioration or decay, especially in objects, structures, or social situations. It is not used as a verb, adverb, adjective, pronoun, or generic proper name. In literary, historical, or regional contexts, it describes a slow decline—commonly found in descriptive writing about physical decay or societal change. In formal grammar, it has no standard usage; if encountered in OCR or notes, treat it as a cultural or regional term.",
+      "flagged": true,
+      "flag_reports": [
+        {
+          "timestamp": "2026-12-02T16:58:12+00:00",
+          "reported_by": "andrea",
+          "chapter": "__ALL__",
+          "note": "Reported via Report Previous Word button."
+        }
+      ]
+    },
+    "estaba": {
+      "lemma": "estar",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "estaba",
+          "notes": "Conjugación en presente de indicativo (3ª persona singular) del verbo 'estar' en el pasado. Se usa para describir una condición temporal o física en el pasado."
+        },
+        {
+          "form": "está",
+          "notes": "Presente de indicativo (3ª persona singular) del verbo 'estar'. Indica la condición actual."
+        },
+        {
+          "form": "estaba",
+          "notes": "Pasado simple (pretérito indefinido) en tercera persona singular. Muy común en oraciones sobre situaciones pasadas."
+        }
+      ],
+      "explanation_original": "El verbo 'estar' expresa una condición temporal, física o emocional en el pasado. 'Estaba' es la forma conjugada en pasado simple (pretérito indefinido) para la tercera persona singular ('él/ella/usted estaba'). Se usa para indicar que algo ocurrió o se encontró en un estado específico en el tiempo pasado. Por ejemplo: 'El libro estaba en la mesa.' No es un adverbio, adjetivo, pronombre ni nombre propio; es una forma verbal válida en español. No tiene usos de OCR ni errores tipográficos comunes.",
+      "translations_en": [
+        "was",
+        "was there"
+      ],
+      "explanation_en": "The verb 'estar' expresses a temporary or physical condition in the past. 'Estaba' is the past simple (pretérito indefinido) form for third person singular ('él/ella/usted estaba'). It indicates that something was in a specific state at a particular time, such as 'The book was on the table.' This is not an adverb, adjective, pronoun, or proper noun; it's a valid verb form. It does not involve OCR errors or common typographical mistakes.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "segundo": {
+      "lemma": "segundo",
+      "category": "adjective",
+      "variations": [
+        {
+          "form": "segundo",
+          "notes": "Forma base del adjetivo 'segundo' (de tiempo o posición)."
+        },
+        {
+          "form": "primero",
+          "notes": "Variante equivalente en algunos contextos, pero no estándar para 'segundo'."
+        }
+      ],
+      "explanation_original": "El adjetivo 'segundo' describe una posición o tiempo después de un evento o elemento. Se usa como adverbio en expresiones como 'en segundo lugar', 'el segundo día', o como complemento en oraciones que indican secuencia temporal o rango (e.g., 'primero, segundo'). No es un verbo, pronombre ni nombre propio; tampoco es una palabra no-palabra ni OCR error. Su uso está bien definido en contextos cotidianos y académicos.",
+      "translations_en": [
+        "second",
+        "in second place"
+      ],
+      "explanation_en": "The adjective 'segundo' means 'second' in Spanish. It describes a position or time after an event or element, such as 'on the second day' or 'in second place'. It is used as an adverb in expressions like 'in second place', 'the second day', or as part of sequences (e.g., 'first, second'). Note that it is not a verb, pronoun, or proper noun; it's always an adjective describing order. This usage is clear in everyday and academic contexts.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "coronel": {
+      "lemma": "coronel",
+      "category": "name",
+      "variations": [
+        {
+          "form": "coronel",
+          "notes": "Forma estándar del título militar en español. Se usa como nombre propio (título) y como sustantivo en contextos formales."
+        }
+      ],
+      "explanation_original": "El término 'coronel' es un nombre propio que designa un rango militar en varios países hispanohablantes. No es un verbo, adverbio, adjetivo, pronombre ni una palabra no-palabra. Se emplea como título (por ejemplo: 'el coronel García') o como sustantivo en oraciones formales (por ejemplo: 'El coronel dirigió la operación'). No tiene inflexiones significativas; su forma base es 'coronel' y se mantiene sin cambios en la mayoría de los contextos. No es un término OCR ni tiene usos especiales en textos digitales.",
+      "translations_en": [
+        "colonel",
+        "coronel"
+      ],
+      "explanation_en": "The word 'coronel' is a proper noun referring to a military rank. It is used as a title (e.g., 'the colonel García') or as a noun in formal sentences (e.g., 'The colonel directed the operation'). It does not change form significantly; the base form remains 'coronel'. It is not a verb, adverb, adjective, pronoun, or OCR term. Common usage: in Spanish-speaking countries, it appears as a title or noun without inflection.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "dos": {
+      "lemma": "dóser",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "dos",
+          "notes": "Forma simple del verbo 'dóser' en presente de indicativo."
+        },
+        {
+          "form": "dose",
+          "notes": "Forma pasiva o verbal derivada, poco común; no es una variante válida en español estándar."
+        }
+      ],
+      "explanation_original": "En español, 'dos' significa dos números (el número dos). No es un verbo en sí mismo, pero puede aparecer como parte de expresiones verbales o frases numéricas. Por ejemplo: 'hay dos libros' (hay dos libros), donde 'dos' funciona como numeral cardinal. No tiene inflexiones propias; su uso está restringido a contextos numéricos o matemáticos. No es un verbo independiente, pero puede ser el sujeto en oraciones simples cuando se usa con verbos como 'hay', 'tengo', etc. En contextos formales o técnicos, siempre se especifica el número explícitamente (ej: 'dos unidades', 'dos veces'). No existe variante gramatical válida en español estándar; la forma 'dos' es la única utilizada en oraciones cotidianas.",
+      "translations_en": [
+        "two",
+        "as a numeral (e.g., 'there are two books')",
+        "in mathematical contexts (e.g., 'twice')"
+      ],
+      "explanation_en": "In Spanish, 'dos' means the number two and functions as a numeral cardinal. It is not an independent verb but appears in expressions like 'hay dos libros' ('there are two books'), where it acts as a subject with verbs such as 'hay', 'tengo'. It does not have its own inflections; its meaning is strictly numerical or quantitative. In formal or technical settings, the number is always specified explicitly (e.g., 'dos unidades', 'dos veces'). There is no valid grammatical variant of 'dos' in standard Spanish; this form is used consistently in everyday language.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "dijo": {
+      "lemma": "dijo",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "dijo",
+          "notes": "Forma simple del verbo 'decir' en pretérito perfecto. Se usa para indicar que alguien dijo algo."
+        },
+        {
+          "form": "decía",
+          "notes": "Forma pasiva o habitual del pretérito imperfecto. Indica que alguien decía algo de manera regular."
+        },
+        {
+          "form": "dijo que",
+          "notes": "Conjugación común: 'él dijo que...', 'ella dijo que...'. El complemento 'que' introduce una oración subordinada."
+        }
+      ],
+      "explanation_original": "El verbo 'dijo' significa 'decir' en español. Se usa en el pretérito perfecto para expresar que alguien dijo algo en el pasado. Por ejemplo: 'Él dijo la verdad'. También se puede usar con 'que' para indicar lo que alguien dijo: 'Ella dijo que vendrá mañana'. No es un adverbio, adjetivo, pronombre ni nombre propio; tampoco es una palabra no existente o resultado de OCR. Es una forma válida y común en el español estándar.",
+      "translations_en": [
+        "said",
+        "told",
+        "mentioned"
+      ],
+      "explanation_en": "The verb 'dijo' means to say in Spanish. It is used in the pretérito perfecto (simple past) to express that someone said something in the past. For example: 'He said the truth.' You can also use it with 'que' to indicate what someone said: 'She said she would come tomorrow.' This is a common and valid verb form in standard Spanish, not an adverb, adjective, pronoun, or proper noun.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "tiempo": {
+      "lemma": "tiempo",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "tiempos",
+          "notes": "Plural form used in contexts like 'los tiempos de la historia' (the times of history)."
+        },
+        {
+          "form": "tiempo",
+          "notes": "Base form; commonly used as a noun meaning time."
+        }
+      ],
+      "explanation_original": "Tiempo es un sustantivo que se refiere al concepto de tiempo en sentido general, ya sea físico, cronológico o abstracto. Se usa para hablar de duración, momentos, periodos o instantes. No es un verbo ni adverbio; su uso está bien definido y no presenta casos especiales significativos. Variaciones como 'tiempos' (plural) son comunes en expresiones textuales o literarias.",
+      "translations_en": [
+        "time",
+        "temporal period",
+        "duration"
+      ],
+      "explanation_en": "Tiempo is a noun that means time in general—physical, chronological, or abstract. It refers to duration, moments, periods, or instants. It is not a verb or adverb; its meaning is clear and consistent without special cases. Plural forms like 'tiempos' are used in literary or textual expressions (e.g., 'los tiempos de la historia').",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "después": {
+      "lemma": "después",
+      "category": "adverb",
+      "variations": [
+        {
+          "form": "después",
+          "notes": "Forma base y más común; se usa para indicar una secuencia temporal después de algo."
+        },
+        {
+          "form": "antes",
+          "notes": "Variante menos frecuente, pero en algunos contextos puede usarse como equivalente informal."
+        }
+      ],
+      "explanation_original": "La palabra 'después' es un adverbio que indica una secuencia temporal, específicamente el momento o orden después de algo. Se coloca al final de la oración o antes del verbo principal cuando se usa como adverbio de tiempo. No tiene formas conjugadas; siempre se mantiene en forma base. Puede combinar con sustantivos (ej: 'después de la clase') o verbo + complemento (ej: 'va después'). No es un pronombre, nombre propio ni una palabra no válida. En contextos formales o técnicos, se mantiene sin cambios; en conversación cotidiana, es ampliamente comprensible y utilizada.",
+      "translations_en": [
+        "after",
+        "later",
+        "following"
+      ],
+      "explanation_en": "The word 'después' is an adverb that indicates a temporal sequence, meaning something happens after another thing. It always stays in base form (no conjugation) and can appear at the end of a sentence or before the main verb. For example: \"We will meet after class.\" or \"She goes after work.\" In informal conversation it may be used loosely like 'before' in some contexts, but the primary meaning is strictly 'after'. It does not change form regardless of context and works with nouns (e.g., 'después de la clase') or verbs + complements (e.g., 'va después').",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "vez": {
+      "lemma": "ver",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "vez",
+          "notes": "Forma verbal en pretérito perfecto; usado como sustantivo o adjetivo en contextos específicos."
+        }
+      ],
+      "explanation_original": "La palabra 'vez' en español es una forma verbal derivada del verbo 'ver'. Se usa principalmente en el pretérito perfecto ('he visto', 'has visto') y puede aparecer como sustantivo o adjetivo en expresiones coloquiales. Por ejemplo: 'Veo cada día' (sustantivo), 'Es una vez buena' (usado como adjetivo). No es un verbo independiente; su significado depende del contexto gramatical.",
+      "translations_en": [
+        "to see",
+        "has seen",
+        "seen"
+      ],
+      "explanation_en": "The word 'vez' is a verbal form derived from the verb 'ver' (to see). It appears in the pretérito perfecto tense (e.g., 'he visto', 'has visto') and can function as a noun or adjective in colloquial contexts. As a noun, it means 'occasion' or 'time' (e.g., 'Veo cada día' = 'I see every day'). As an adjective, it modifies nouns to indicate quality or frequency (e.g., 'una vez buena' ≈ 'a good time' or 'a good occasion'). It is not a standalone verb; its meaning depends on the grammatical context. Note: In Spanish, 'vez' is rarely used as an independent verb; it's typically embedded in phrases like pretérito perfecto or appears in expressions where it acts as a noun/adjective.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "habia": {
+      "lemma": "haber",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "había",
+          "notes": "Conjugación en pretérito imperfecto de 'haber' (pasado no compuesto). Usado para indicar una acción pasada en el pasado."
+        },
+        {
+          "form": "hubo",
+          "notes": "Conjugación en pretérito perfecto simple de 'haber'. También se usa para indicar la existencia o presencia de algo en el pasado."
+        }
+      ],
+      "explanation_original": "La forma 'habia' es la conjugación en pretérito imperfecto de la verbo 'haber' (conjugación: habia, había, hubo, han habido). Se usa para indicar que algo ocurrió o existió en el pasado. Por ejemplo: 'Había un árbol en el patio.' También se emplea en oraciones que indican la ausencia de algo en el pasado: 'No había nadie cuando llegué.' No es un adverbio, adjetivo, sustantivo ni pronombre; es una forma verbal. No es un término de nombre propio ni un error OCR.",
+      "translations_en": [
+        "There was something in the past.",
+        "Something existed in the past.",
+        "The action happened in the past."
+      ],
+      "explanation_en": "The verb 'habia' (in Spanish) is a past tense form of 'haber'. It means that an action or thing existed, occurred, or was present at a specific time in the past. For example: \"Había un árbol en el patio.\" translates to \"There was a tree in the yard.\" This form is used for describing past events or states (e.g., \"No había nadie cuando llegué.\"). It is not an adverb, adjective, noun, pronoun, or proper name—it's a verbal form. It does not indicate direction, quantity, or location beyond what is already implied by the context.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "soledad": {
+      "lemma": "soledad",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "soledad",
+          "notes": "Forma base y más común del sustantivo. Se refiere al estado de estar solo, tanto físico como emocional."
+        },
+        {
+          "form": "solitaria",
+          "notes": "Adjetivo derivado de soledad, usada para describir a una persona que está sola (ej: una mujer solitaria)."
+        }
+      ],
+      "explanation_original": "La palabra 'soledad' en español es un sustantivo que denota el estado de estar completamente solo, ya sea físicamente o emocionalmente. Es un término amplio y común en contextos literarios, psicológicos y sociales. No tiene formas verbales directas (no es un verbo), pero puede aparecer en frases como 'estar soledad' (incorrecto) o 'ser soledad' (también incorrecto); la forma correcta es usarla como sustantivo: 'Él vive en soledad'. No se usa como adverbio, adjetivo sin derivación válida, ni como nombre propio. No es un error OCR común; su escritura está bien formada en español estándar.",
+      "translations_en": [
+        "solitude",
+        "being alone"
+      ],
+      "explanation_en": "Soledad is a noun meaning the state of being completely alone, either physically or emotionally. It is commonly used in literary, psychological, and social contexts. The correct English translation is 'solitude', which captures both the physical and emotional aspects. You can say 'He lives in solitude' or 'She feels soledad'. Note that you should not use phrases like 'be alone' directly as a noun; instead, use 'solitude' or 'being alone' in sentences. For example: \"He experiences soledad\" means he is alone, and \"He lives in soledad\" is correct (though less common than 'he lives alone'). Avoid incorrect forms like 'estar soledad'—use 'está solitario' if needed, but the English translation remains 'solitude'.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "marquez": {
+      "lemma": "marquez",
+      "category": "name",
+      "variations": [
+        {
+          "form": "marquez",
+          "notes": "Nombre propio, como apellido o título."
+        }
+      ],
+      "explanation_original": "Es un nombre propio (apellido o título), no una palabra gramatical en español. No tiene inflexiones típicas de verbos, adjetivos, etc. Se refiere a una persona o entidad con ese nombre.",
+      "translations_en": [
+        "Marquez is a proper name (e.g., a surname or title).",
+        "Marquez refers to a person or entity with that specific name."
+      ],
+      "explanation_en": "This word is not a verb, adjective, or other grammatical word in Spanish. It is a proper noun—typically an individual's name (like a surname or title). You would use it as a fixed label for a person, family, organization, or character, without changing its form (e.g., 'Marquez' remains the same regardless of context).",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "macondo": {
+      "lemma": "macondo",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "macondo",
+          "notes": "Sustantivo propio, nombre de lugar o concepto abstracto; puede ser singular o plural según contexto."
+        }
+      ],
+      "explanation_original": "La palabra 'macondo' en español es un sustantivo propio que se refiere a un lugar (por ejemplo, el pueblo de Macondo en la obra de Gabriel García Márquez) o a un estado abstracto como una condición social o cultural. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio genérico; tampoco es un término no válido (OCR/edge-case). Se usa típicamente en contextos literarios, geográficos o descriptivos, y su significado está fijo por el contexto dado.",
+      "translations_en": [
+        "a place or concept (e.g., the town of Macondo)",
+        "a literary or cultural state"
+      ],
+      "explanation_en": "The word 'macondo' is a proper noun referring to a specific place (like the fictional town of Macondo in Gabriel García Márquez's works) or an abstract concept such as a social or cultural condition. It is always used literally and contextually—never as a verb, adverb, adjective, pronoun, or generic name. In English translations, choose 'a place' for geographic meaning or 'a literary/cultural state' for abstract usage, depending on the original context.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "noche": {
+      "lemma": "noche",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "noche",
+          "notes": "Forma base y más común; se usa en contextos cotidianos, literarios y formales."
+        }
+      ],
+      "explanation_original": "La palabra 'noche' en español es un sustantivo que denota el período del día entre el anochecer y el amanecer. Se refiere al tiempo de la oscuridad natural que ocurre después del atardecer. Puede usarse como sustantivo neutro, sin género ni número específico, y se combina con adjetivos o verbos según el contexto (por ejemplo: 'la noche tranquila', 'va a salir a las 22 horas'). No es un verbo, adverbio, pronombre, nombre propio ni una expresión no significativa. Es una palabra común y ampliamente utilizada en la vida diaria.",
+      "translations_en": [
+        "night",
+        "evening"
+      ],
+      "explanation_en": "The word 'noche' means the nighttime period after sunset. It refers to the time of day when it is dark, typically from sunset until sunrise. Like 'la noche tranquila' (a calm night) or 'va a salir a las 22 horas' (will go out at 10 PM), it can be used in various contexts such as describing activities, moods, or times. It functions as a neutral noun without gender or number, so it is often combined with adjectives or verbs directly (e.g., 'the night', 'a quiet night'). It is a common, everyday word used in both formal and informal settings.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "antes": {
+      "lemma": "antes",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "antes",
+          "notes": "Forma base y más común; se usa como adverbio o pronombre en contextos de tiempo, lugar o orden."
+        },
+        {
+          "form": "antemano",
+          "notes": "Variante formal o literaria; equivalente a 'antes' en sentido de precedencia temporal."
+        },
+        {
+          "form": "anteriormente",
+          "notes": "Forma más larga y explícita; se usa en textos formales, informes o contextos académicos."
+        }
+      ],
+      "explanation_original": "La palabra 'antes' es un verbo en español que expresa acción de ocurre antes de otra. Se utiliza como adverbio para indicar tiempo (ej: 'Voy antes de las 10'). También puede funcionar como pronombre (ej: 'Antes de ir, revisa el plan'). No es un sustantivo ni adjetivo; su uso está bien definido y no presenta casos de OCR o errores comunes. Variaciones formales existen (anteriormente, antemano) pero la forma base 'antes' es la más frecuente en conversación cotidiana.",
+      "translations_en": [
+        "before",
+        "in advance"
+      ],
+      "explanation_en": "The word 'antes' is a verb (or adverb/pronoun) that means 'before' in time. It indicates that something happens earlier than another event or action. In everyday conversation, it's used as an adverb (e.g., 'I go before 10') or pronoun (e.g., 'Before going, check the plan'). Longer formal forms like 'anteriormente' are used in academic or written contexts; 'antemano' is more literary and less common in daily speech. The base form 'antes' is most frequent in everyday use.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "tenía": {
+      "lemma": "tener",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "tenía",
+          "notes": "Conjugación en pretérito imperfecto de la persona singular 'yo'."
+        },
+        {
+          "form": "tenías",
+          "notes": "Conjugación en pretérito imperfecto de la persona plural o singular con tú."
+        },
+        {
+          "form": "tienen",
+          "notes": "Conjugación en pretérito imperfecto de la persona plural (él/ella/usted)."
+        }
+      ],
+      "explanation_original": "La forma 'tenía' es la conjugación del verbo 'tener' en pretérito imperfecto, indicando una acción pasada que ocurrió mientras el sujeto tenía algo o una condición. Por ejemplo: 'Tenía hambre.' (Tenía hambre.) Es un verbo regular en español; no tiene formas atenuadas ni modales adicionales. No es un adverbio, sustantivo, adjetivo, pronombre, nombre propio ni una palabra no significativa. Se usa frecuentemente en oraciones narrativas o reflexivas sobre estados pasados.",
+      "translations_en": [
+        "I had",
+        "He/She/You had"
+      ],
+      "explanation_en": "The verb 'tener' means 'to have'. The past imperfect tense 'tenía' (for singular 'yo') expresses a past state or condition, often indicating hunger, possession, or ongoing situation. It is used in narrative or reflective sentences about what was true during a past time. For example: \"I had hunger.\" This form is regular and does not change based on subject; it simply shows an ongoing or temporary past condition.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "años": {
+      "lemma": "año",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "años",
+          "notes": "Plural form of 'año'. Commonly used to refer to multiple years."
+        }
+      ],
+      "explanation_original": "La palabra 'años' en español es un sustantivo que significa 'años' (tiempo). Se usa para hablar de períodos de tiempo, por ejemplo: 'Tengo 5 años.' También puede aparecer en frases como 'años de experiencia' o 'años de estudio.' No es un verbo, adverbio, adjetivo, pronombre ni nombre propio. Es una forma nominal válida y común en contextos cotidianos y académicos.",
+      "translations_en": [
+        "years",
+        "multiple years"
+      ],
+      "explanation_en": "The word 'años' is a noun meaning 'years' in Spanish. It refers to a period of time consisting of multiple calendar years. Common uses include stating age (e.g., 'I am 5 years old'), describing experience or study duration ('5 years of experience'), or indicating time spans in general. It is not a verb, adverb, adjective, pronoun, or proper noun. This form is valid and commonly used in everyday and academic contexts.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "hizo": {
+      "lemma": "hizo",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "hizo",
+          "notes": "Forma simple del verbo 'hacer' en pretérito perfecto. Se usa para acciones completadas en el pasado."
+        },
+        {
+          "form": "hizo",
+          "notes": "También puede usarse como forma afirmativa en oraciones negativas (ej: 'No hizo nada')."
+        }
+      ],
+      "explanation_original": "El verbo 'hizo' es la forma simple del verbo 'hacer' en pretérito perfecto. Indica una acción completada en el pasado. Por ejemplo: 'Hice el informe ayer.' No es un adverbio, sustantivo ni pronombre. Es una forma válida y común en español. No tiene usos especiales como OCR o errores tipográficos.",
+      "translations_en": [
+        "did",
+        "made"
+      ],
+      "explanation_en": "The verb 'hizo' (in simple past) means an action that has been completed in the past. For example, \"I did the report yesterday.\" It is a regular verb form used for finished actions. You can use it directly in sentences like \"He hizo el informe ayer.\" In negative sentences, you may say \"No hizo nada,\" meaning \"did not do anything.\" Note that 'hizo' is not an adverb, noun, or pronoun—it's a verb form. It does not have special OCR or typographical uses.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "guerra": {
+      "lemma": "guerra",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "guerra",
+          "notes": "Forma base y más común; sin partículas adicionales."
+        },
+        {
+          "form": "guerras",
+          "notes": "Plural regular: se añade -s al final de la raíz."
+        },
+        {
+          "form": "guerrilla",
+          "notes": "Variante nominal derivada del verbo; significa 'guerra de guerrillas'."
+        }
+      ],
+      "explanation_original": "La palabra 'guerra' en español es un sustantivo que denota una conflicto armado entre grupos, países o entidades. Se usa tanto como sustantivo singular (ej.: 'la guerra') como plural ('las guerras'). No tiene uso adverbial directo; puede aparecer en frases abstractas o contextos políticos y militares. Variante 'guerrilla' se refiere a un tipo específico de conflicto armado, generalmente de naturaleza irregular o clandestina. No es un término técnico especializado ni OCR/digitación error; es una palabra válida y común en el habla y escritura cotidiana.",
+      "translations_en": [
+        "war",
+        "armed conflict"
+      ],
+      "explanation_en": "The word 'guerra' means a military or armed conflict between groups, countries, or entities. It is used as both singular ('the war') and plural ('the wars'). The variant 'guerrilla' refers to a specific type of armed conflict that is irregular or clandestine, not a technical term but common in everyday language.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "día": {
+      "lemma": "día",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "días",
+          "notes": "Plural form, used for days of the week or multiple days."
+        },
+        {
+          "form": "día de",
+          "notes": "Fixed expression meaning 'day of' (e.g., día de muerte)."
+        }
+      ],
+      "explanation_original": "La palabra 'día' en español es un sustantivo que significa 'day' en inglés, generalmente se refiere al concepto de una unidad de tiempo basada en el ciclo solar (24 horas). Puede usarse para referirse a: (1) el día actual o específico; (2) días de la semana (lunes, martes, etc.); (3) fechas importantes (ej. 'día de la independencia'). No es un verbo, adverbio, adjetivo ni pronombre. Las formas derivadas comunes son 'días' (plural), y expresiones como 'día de', que se usan en contextos culturales o religiosos. No tiene uso como adverbio, no es un nombre propio, y no aparece en OCR errores significativos.",
+      "translations_en": [
+        "day",
+        "days"
+      ],
+      "explanation_en": "The word 'día' means a unit of time based on the solar cycle (24 hours). It can refer to: (1) the current or specific day; (2) days of the week (e.g., Monday, Tuesday); (3) important dates (e.g., 'day of independence'). It is always used as a noun and never as an adverb, verb, adjective, or pronoun. Common derived forms are 'days' (plural) and expressions like 'day of', which appear in cultural or religious contexts. Note: 'día' does not function as an adverb, is not a proper name, and does not cause OCR errors.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "tarde": {
+      "lemma": "tarde",
+      "category": "adverb",
+      "variations": [
+        {
+          "form": "tardía",
+          "notes": "Forma femenina y plural de adverbio; se usa en contextos donde el adverbio es femenino o plural."
+        },
+        {
+          "form": "tarde(s)",
+          "notes": "Variante informal o coloquial, especialmente en países hispanohablantes; no es la forma estándar en español formal."
+        }
+      ],
+      "explanation_original": "El adverbio 'tardé' (en forma base 'tarde') expresa el tiempo después de una hora del día. Se usa para indicar que algo ocurre o se realiza más tarde, por ejemplo: 'Voy a la escuela tarde.' No es un verbo ni un sustantivo; su uso está restringido al contexto adverbial. No tiene formas verbales adicionales en español estándar; solo existe la forma base y su variante femenina/plural 'tardía'. No se trata de una palabra inventada, OCR o error; es una palabra válida y común en español.",
+      "translations_en": [
+        "late",
+        "in the evening"
+      ],
+      "explanation_en": "The adverb 'late' means something happens after a certain time in the day. For example, 'I will go to school late.' It is used to indicate that an action occurs later than usual, not necessarily exactly at night. The feminine/plural form 'tardía' is used when referring to feminine or plural nouns (e.g., 'la tarea se hace tardía'). This adverb does not change based on subject gender; it simply indicates time. It is common in informal speech and varies slightly by region, but the standard formal form remains 'late' or 'tardily' depending on context.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "habían": {
+      "lemma": "haber",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "habían",
+          "notes": "Conjugación en pretérito perfecto compuesto de la forma habían (subjuntivo pasado, presente de subjuntivo, o indicativo pasado). Se usa para indicar acciones completas en el pasado."
+        }
+      ],
+      "explanation_original": "La forma 'habían' es la conjugación del verbo 'haber' en pretérito perfecto compuesto (pasado perfecto), utilizada principalmente en contextos de narrativa o para indicar acciones completas en el pasado. No es un adverbio, sustantivo ni pronombre; es una forma verbal válida en español. Se emplea en oraciones como 'Habían comido' (comieron en el pasado). En contextos formales o literarios, puede aparecer en subjuntivo pasado o presente de subjuntivo según la construcción requerida.",
+      "translations_en": [
+        "They had eaten",
+        "They ate in the past"
+      ],
+      "explanation_en": "The verb 'habían' is the pretérito perfecto compuesto (past perfect) of 'haber', used to indicate completed actions in the past. It appears in sentences like 'Habían comido' meaning 'They had eaten'. This form is typically used in narrative contexts or when describing past events, and it can appear in subjunctive forms depending on the grammatical construction required.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "es": {
+      "lemma": "es",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "es",
+          "notes": "Conjugación presente de la verbo ser en singular (yo soy)."
+        },
+        {
+          "form": "son",
+          "notes": "Conjugación presente de la verbo ser en plural (nosotros somos)."
+        },
+        {
+          "form": "ser",
+          "notes": "Forma base del verbo ser."
+        }
+      ],
+      "explanation_original": "El verbo 'es' significa 'ser' en español. Se usa para expresar identidad, estado o condición. Por ejemplo: 'Ella es alta.' (Ella es alta.) En contextos formales o literarios, puede indicar una relación de pertenencia o atributo. No es un término OCR ni una palabra no-palabra; es una forma válida y común en español.",
+      "translations_en": [
+        "is",
+        "are"
+      ],
+      "explanation_en": "The verb 'es' (or 'are') means 'to be' in Spanish. It expresses identity, state, or condition. For example: 'Ella es alta.' (She is tall.) In formal or literary contexts, it can indicate belonging or attribute. Note: 'es' is the singular present form of 'ser'; 'son' is used for plural subjects.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "anos": {
+      "lemma": "ano",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "anos",
+          "notes": "Plural of 'ano' (year, month, organ)."
+        }
+      ],
+      "explanation_original": "En español, 'ano' significa año (año calendario) o órgano (parte del cuerpo). 'Anos' es su plural. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio en el sentido técnico; es un sustantivo común con usos cotidianos claros.",
+      "translations_en": [
+        "years",
+        "months"
+      ],
+      "explanation_en": "In Spanish, 'ano' means year (calendar year) or organ (body part). 'Anos' is the plural form. It's a common noun with clear everyday uses—not a verb, adverb, adjective, pronoun, or proper name in technical sense. Use 'years' when referring to calendar years and 'months' when referring to months; use 'organs' for body parts.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "cuarto": {
+      "lemma": "cuarto",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "cuarto",
+          "notes": "Forma base y más común; se refiere a un espacio o lugar con cuatro lados (ej. cuarto de habitación, cuarto de baño)."
+        },
+        {
+          "form": "primero",
+          "notes": "Variante en algunos contextos regionales para indicar el primer cuarto (ej. cuarto de mes)."
+        },
+        {
+          "form": "segundo",
+          "notes": "Variante regional; se usa en expresiones como 'el segundo cuarto' en matemáticas o cronología."
+        }
+      ],
+      "explanation_original": "La palabra 'cuarto' es un sustantivo que significa una división de espacio o tiempo con cuatro partes iguales. Se usa frecuentemente para referirse a habitaciones, áreas en edificios, o cuartos de mes (por ejemplo: 'el cuarto de los niños'). No es un verbo, adverbio, adjetivo, pronombre ni nombre propio; tampoco es una palabra no-palabra ni resultado de OCR. Su uso está bien definido y se mantiene constante en el español estándar.",
+      "translations_en": [
+        "a room or space divided into four equal parts",
+        "one of the four quarters (e.g., first quarter of a month)"
+      ],
+      "explanation_en": "The word 'cuarto' is a noun meaning a division of space or time with four equal parts. It commonly refers to habitable rooms (like bedroom, bathroom) or time periods (first quarter of a month). It is not a verb, adverb, adjective, pronoun, or proper name. The usage is clear and consistent in standard Spanish.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "hombre": {
+      "lemma": "hombre",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "hombres",
+          "notes": "Plural form, used in contexts like 'muchos hombres' (many men)."
+        },
+        {
+          "form": "hombre",
+          "notes": "Base singular form; the most common and standard usage."
+        }
+      ],
+      "explanation_original": "La palabra 'hombre' en español es un sustantivo que significa 'persona', generalmente se refiere a un individuo adulto, sin género específico. Se usa en contextos cotidianos como 'un hombre', 'hombres', y en oraciones descriptivas ('Él es un hombre'). No tiene formas verbales ni adverbiales; solo funciona como sustantivo estático o en construcciones nominales. No es un nombre propio, ni una palabra de uso especial (como en OCR o errores). Variaciones correctas incluyen el plural 'hombres', pero no otras conjugaciones verbales. En contextos formales o literarios, puede aparecer con adjetivos ('un hombre fuerte'), pero siempre como sustantivo principal.",
+      "translations_en": [
+        "man",
+        "adult person"
+      ],
+      "explanation_en": "The word 'hombre' means 'person' or 'adult individual', typically referring to a male adult. It is used as a noun in everyday contexts, such as 'a man', 'men', and in descriptive sentences like 'He is a man'. It does not change form with verbs (no conjugations) and is always treated as a static noun. Plural forms like 'hombres' are correct; no other verb conjugations apply. It is not a proper name, nor used in special contexts like OCR or errors. In formal or literary sentences, it may appear with adjectives ('a strong man'), but remains the main noun.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "gabriel": {
+      "lemma": "gabriel",
+      "category": "name",
+      "variations": [
+        {
+          "form": "gabriel",
+          "notes": "Nombre propio, sin inflexiones en español."
+        }
+      ],
+      "explanation_original": "GABRIEL es un nombre propio de origen hebreo o latino, usado como nombre masculino. En español se trata de un nombre propio (nombre), no una palabra gramatical que requiera inflexión. Puede aparecer en contextos literarios, religiosos o personales sin variaciones formales en español.",
+      "translations_en": [
+        "Gabriel",
+        "A male name of Hebrew or Latin origin, used as a proper noun."
+      ],
+      "explanation_en": "Gabriel is a masculine given name of Hebrew or Latin origin. It is not a grammatical word that requires inflection in Spanish; it functions as a proper name (nombre propio). It can appear in literary, religious, or personal contexts without formal variations in Spanish. The name does not change form based on gender, case, or other linguistic rules in Spanish.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "muerte": {
+      "lemma": "muerte",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "muerte",
+          "notes": "Forma base y más común; sin partículas adicionales."
+        }
+      ],
+      "explanation_original": "La palabra 'muerte' en español es un sustantivo que denota el evento o estado de morir permanentemente. Se usa como sustantivo neutro, no como verbo ni adverbio. Puede aparecer en oraciones como 'la muerte', 'su muerte', o en contextos literarios, emocionales o médicos. No tiene formas verbales directas; su uso está bien definido y no se considera un error OCR ni una variante no válida.",
+      "translations_en": [
+        "death",
+        "ending",
+        "passing away"
+      ],
+      "explanation_en": "The word 'muerte' in Spanish means death, which is the permanent end of life. It is a noun and appears in sentences like 'the death', 'her death', or in literary, emotional, or medical contexts. It does not act as a verb or adverb, so it cannot be used to describe actions or directions. For example, you would say 'She died' (using the verb) rather than 'She death' (which is incorrect). The term is well-defined and commonly understood without OCR errors.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "cien": {
+      "lemma": "cien",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "cien",
+          "notes": "Forma base y única forma válida en español; no tiene inflexiones normales."
+        }
+      ],
+      "explanation_original": "La palabra 'cien' es un sustantivo que significa el número cien. Se usa para referirse al valor numérico, por ejemplo: 'hay cien personas', 'cien euros'. No tiene inflexiones adicionales en español; siempre se mantiene como 'cien'. En contextos formales o matemáticos, puede aparecer sin artículo ('cien años') o con artículo ('el cien'). No es un verbo, adverbio, adjetivo, pronombre, nombre propio ni una expresión no-palabra; es un sustantivo numérico estándar.",
+      "translations_en": [
+        "one hundred",
+        "100"
+      ],
+      "explanation_en": "The word 'cien' is a noun meaning the number one hundred. It is used to refer to the numerical value, for example: 'there are one hundred people', or 'one hundred euros'. In Spanish, it does not change form (no inflections); it always stays as 'cien'. In formal or mathematical contexts, it may appear without an article ('cien años') or with an article ('el cien'). It is a standard numeric noun and is never used as a verb, adverb, adjective, pronoun, proper name, or non-word expression.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "mujer": {
+      "lemma": "mujer",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "mujer",
+          "notes": "La forma base y más común. Se refiere a una mujer adulta."
+        }
+      ],
+      "explanation_original": "La palabra 'mujer' en español es un sustantivo femenino que significa una mujer adulta. Es un término neutro y ampliamente utilizado en contextos cotidianos, literarios y formales. No tiene inflexiones adicionales significativas; puede aparecer en oraciones como 'hay una mujer', 'ella es una mujer', o en frases abstractas como 'la mujer representa la igualdad'. No es un verbo, adverbio, adjetivo, pronombre, nombre propio ni una expresión no-palabra. No se presenta en variantes ortográficas significativas en español estándar.",
+      "translations_en": [
+        "woman",
+        "adult woman"
+      ],
+      "explanation_en": "The word 'mujer' means an adult woman. It is a neutral noun used in everyday, literary, and formal contexts. It does not change form (no inflections). You can say 'there is a woman', 'she is a woman', or use it in abstract phrases like 'the woman represents equality'. It is not a verb, adverb, adjective, pronoun, proper name, or non-word expression. There are no significant spelling variants in standard Spanish.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "vio": {
+      "lemma": "vio",
+      "category": "non_word",
+      "variations": [],
+      "explanation_original": "La palabra 'vio' no existe en español como término reconocido. Puede ser un error de escritura, una variante incompleta o un término no válido en el contexto solicitado.",
+      "translations_en": [
+        "did not see",
+        "saw"
+      ],
+      "explanation_en": "The Spanish word 'vio' is not a recognized term in standard Spanish. It may be a misspelling, incomplete variant, or invalid term. In most contexts, if someone says 'vio', it could mean they did not see something (e.g., 'I didn't see the car') or simply refers to the verb 'to see' in a non-standard way. Always check spelling and context when encountering unfamiliar words.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "tres": {
+      "lemma": "tres",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "tres",
+          "notes": "Forma base del verbo 'ser' en español."
+        }
+      ],
+      "explanation_original": "El verbo 'tres' es la forma base de 'ser' (ser) en español. Se usa para indicar la identidad o estado de algo o alguien. Por ejemplo: 'Yo soy estudiante.' No es un término coloquial, ni se usa en contextos informales como 'tres' en inglés. Es una palabra válida y gramaticalmente correcta en español.",
+      "translations_en": [
+        "to be",
+        "is",
+        "am",
+        "becomes"
+      ],
+      "explanation_en": "The verb 'tres' is the base form of the Spanish verb 'ser'. It means 'to be' and is used to indicate identity or state. For example: 'Yo soy estudiante.' (I am a student.) This is not a colloquial term; it's grammatically correct in formal Spanish. It does not have informal equivalents like English 'be' in casual speech.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "mundo": {
+      "lemma": "mundo",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "mundo",
+          "notes": "Forma base y más común; sin partículas o adjetivos adicionales."
+        }
+      ],
+      "explanation_original": "El sustantivo 'mundo' denota el conjunto de todo lo visible, real y tangible en la realidad física. Se refiere al planeta Tierra o a cualquier entorno específico (por ejemplo, 'el mundo de los niños', 'el mundo académico'). Es un término neutro y amplio, usado tanto en contextos cotidianos como literarios. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio; tampoco es un término no válido o resultado de OCR. Su uso está bien definido y no presenta casos especiales significativos.",
+      "translations_en": [
+        "the world",
+        "all visible things",
+        "the physical environment"
+      ],
+      "explanation_en": "The word 'mundo' means the whole of what is visible, real, and tangible in the physical world. It can refer to the entire planet Earth or any specific setting (like 'the world of children' or 'the academic world'). This term is neutral and broad, used in everyday conversation and literature. It's a noun, not a verb, adjective, pronoun, or proper name. There are no special cases or meanings beyond what is clearly defined.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "eran": {
+      "lemma": "erar",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "eran",
+          "notes": "Conjugación en tercera persona plural del verbo 'erar' (ir, venir, etc.)."
+        }
+      ],
+      "explanation_original": "El verbo 'erar' significa 'ir', 'venir' o 'pasar por'. La forma 'eran' es la conjugación en tercera persona plural ('ellos/ellas van'). Se usa en oraciones como 'Ellos eran al mercado' (Eran al mercado). No es un error de OCR ni una palabra no válida en español.",
+      "translations_en": [
+        "they go",
+        "they are going"
+      ],
+      "explanation_en": "The verb 'erar' means 'to go', 'to come', or 'to pass by'. The form 'eran' is the third-person plural conjugation ('they go'). It is used in sentences like 'Ellos eran al mercado' (They were at the market). This is not an OCR error; it's a valid Spanish verb form.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "dio": {
+      "lemma": "dio",
+      "category": "non_word",
+      "variations": [],
+      "explanation_original": "La palabra 'dio' en español es un verbo en forma pasiva o transitiva, pero 'dio' no es una palabra simple como 'dio' en inglés. En español, 'dio' se refiere a alguien que da algo, pero la forma 'dio' es válida como verbo en pasado. Sin embargo, 'dio' como término independiente no tiene significado amplio en español estándar; puede ser una variante de 'dios', pero en el contexto dado, 'dio' se usa como verbo. No existe una forma nominal o adjetival clara para 'dio'. Si la palabra es 'dio' (por ejemplo, en 'dios'), debe especificarse más a fondo.",
+      "translations_en": [
+        "he gave",
+        "gave"
+      ],
+      "explanation_en": "In Spanish, 'dio' is the past tense form of the verb 'to give'. It means someone performed an action of giving something to another person. For example, 'Él dio un regalo a su hermano.' (He gave a gift to his brother.) The word is used as a verb in the simple past, not as a standalone noun or adjective. In most contexts, it refers to an action completed in the past.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "vida": {
+      "lemma": "vida",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "vida",
+          "notes": "Forma base y más común; sin partículas o adjetivos adicionales."
+        },
+        {
+          "form": "vivas",
+          "notes": "Plural femenino; se usa para personas vivas (ej. 'las vidas')."
+        }
+      ],
+      "explanation_original": "La palabra 'vida' en español es un sustantivo que significa la existencia o condición de estar vivo. Se refiere tanto a la vida física como al estado de ser vivo, incluyendo aspectos emocionales y espirituales. Es un término amplio y fundamental en conversaciones cotidianas, literarias y filosóficas. No tiene usos verbales o adverbiales directos; siempre funciona como sustantivo. Puede aparecer en frases como 'la vida', 'vivir', 'vida útil', etc. No es un nombre propio ni una palabra no válida (OCR/error). Variaciones comunes incluyen 'vivas' en plural femenino, pero la forma base 'vida' es la más frecuente y neutra.",
+      "translations_en": [
+        "life",
+        "lived",
+        "living"
+      ],
+      "explanation_en": "The word 'vida' means life in Spanish. It refers to the existence or condition of being alive, covering physical, emotional, and spiritual aspects. It is a broad, fundamental term used in everyday conversation, literature, and philosophy. It always functions as a noun (e.g., 'la vida', 'vivir', 'vida útil'). The base form 'vida' is the most common and neutral; plural 'vivas' refers to multiple living beings (e.g., 'las vidas'). There are no direct verb or adverbial uses.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "estaban": {
+      "lemma": "estar",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "estaban",
+          "notes": "Conjugación en tercera persona plural del verbo estar (presente de indicativo). Indica que una o más personas están en un lugar o estado."
+        },
+        {
+          "form": "está",
+          "notes": "Conjugación en tercera persona singular del verbo estar. Usado cuando hay una sola persona."
+        },
+        {
+          "form": "estaba",
+          "notes": "Conjugación en tercera persona pretérito simple del verbo estar. Usado en narrativas o relatos pasados."
+        }
+      ],
+      "explanation_original": "El verbo 'estar' expresa el estado o posición de una persona, cosa o lugar. 'Estaban' se usa para indicar que varias personas están en un lugar o estado específico en el presente. Por ejemplo: 'Los niños estaban en la casa.' No es un adverbio, sustantivo ni pronombre; es una forma verbal completa con su conjugación adecuada.",
+      "translations_en": [
+        "They were at home.",
+        "The children are at the house."
+      ],
+      "explanation_en": "‘Estaban’ is a verb form (present tense) meaning 'to be' in Spanish. It expresses that one or more people are in a place or state right now. For example, \"Los niños estaban en la casa.\" This is not an adverb, noun, or pronoun—it's a complete verb phrase with proper conjugation for the third-person plural subject. Use it when describing where multiple people are currently located.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "pueblo": {
+      "lemma": "pueblo",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "pueblos",
+          "notes": "Plural form, used for multiple towns or communities."
+        },
+        {
+          "form": "pueblo",
+          "notes": "Base form; the most common usage. Can also refer to a small community or village in rural areas."
+        }
+      ],
+      "explanation_original": "La palabra 'pueblo' en español se refiere a una comunidad pequeña, generalmente rural, compuesta por casas y habitantes cercanos entre sí. Puede usarse como sustantivo para designar un lugar específico (por ejemplo, 'el pueblo de San Juan'), o como adjetivo en contextos culturales o históricos ('pueblo indígena', 'pueblo tradicional'). No es un verbo, adverbio, pronombre ni nombre propio en el sentido estricto; tampoco es un término no-palabra ni resultado de OCR. Su uso está bien definido y no presenta casos especiales significativos.",
+      "translations_en": [
+        "a small town or village",
+        "a rural community"
+      ],
+      "explanation_en": "The word 'pueblo' refers to a small, typically rural community composed of houses and close-knit inhabitants. It can be used as a noun to name a specific place (e.g., 'the town of San Juan') or as an adjective in cultural or historical contexts (e.g., 'indigenous pueblo', 'traditional pueblo'). It is not a verb, adverb, pronoun, or proper name; it has clear, consistent meaning without special cases.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "padre": {
+      "lemma": "padre",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "padre",
+          "notes": "Forma base y más común; se refiere al padre biológico o a un santo en el contexto religioso."
+        },
+        {
+          "form": "padres",
+          "notes": "Plural de 'padre'; usado cuando se habla de varios padres (ej. padres de una familia, padres de la Iglesia)."
+        }
+      ],
+      "explanation_original": "La palabra 'padre' en español es un sustantivo que denota al padre biológico o, en contextos religiosos, a un santo o figura espiritual. En el uso cotidiano, se refiere típicamente al padre de una persona. En contextos religiosos (católico, ortodoxo), puede referirse a un santo, un padre misionero, o incluso a un líder eclesiástico en ciertos países hispanohablantes. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio; tampoco es un término no válido (non_word) ni resultado de OCR. Las formas principales son 'padre' (singular) y 'padres' (plural). Variaciones como 'padre de' o 'padres de' se forman mediante locuciones adverbiales, pero la forma base sigue siendo 'padre'.",
+      "translations_en": [
+        "father",
+        "parent"
+      ],
+      "explanation_en": "The word 'padre' means the biological father or, in religious contexts, a saint or spiritual leader. In everyday use it refers to the parent of a person. In religious (Catholic, Orthodox) contexts it can mean a saint, missionary father, or sometimes an ecclesiastical leader depending on the country. It is always a noun and never a verb, adverb, adjective, pronoun, or proper name. The main forms are 'father' (singular) and 'parents' (plural). Variations like 'father of' use prepositional phrases but the base form remains 'father'.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "tuvo": {
+      "lemma": "tener",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "tuvo",
+          "notes": "Conjugación en pretérito perfecto simple de 'tener' (3ª persona singular). Usado para indicar que alguien tuvo algo o ocurrió una situación en el pasado."
+        }
+      ],
+      "explanation_original": "La forma 'tuvo' es la conjugación del verbo 'tener' en pretérito perfecto simple. Se usa para expresar que alguien tenía algo, ocurrió un evento o se experimentó una condición en el pasado. Por ejemplo: 'Él tuvo hambre.' (Él tenía hambre.) No es un error de OCR ni un término no-palabra; es una forma válida y común en español.",
+      "translations_en": [
+        "he had",
+        "had",
+        "was having"
+      ],
+      "explanation_en": "The verb 'tuvo' is the past tense form of 'tener' (to have) in Spanish. It means 'he/she/it had something' or 'occurred in the past.' For example, \"Él tuvo hambre\" translates to \"He was hungry.\" This form is used for actions or states that happened at a specific time in the past.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "ser": {
+      "lemma": "ser",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "es",
+          "notes": "Conjugación en presente de indicativo para sujeto 'yo'."
+        },
+        {
+          "form": "son",
+          "notes": "Conjugación en presente de indicativo para sujeto plural."
+        },
+        {
+          "form": "será",
+          "notes": "Conjugación en futuro simple para sujeto 'yo'."
+        }
+      ],
+      "explanation_original": "La palabra 'ser' es un verbo irverbal en español que expresa la naturaleza, identidad o estado de una cosa o persona. Es uno de los verbos más importantes y frecuentes en el idioma, se conjuga según sujeto y tiempo verbal (presente, pasado, futuro, condicional, etc.). No es un adverbio, sustantivo ni pronombre; tampoco es un nombre propio ni una palabra no significativa. Se usa ampliamente en oraciones descriptivas, declarativas y interrogativas, y su forma base siempre se mantiene como 'ser' independientemente de la conjugación.",
+      "translations_en": [
+        "to be",
+        "is",
+        "are",
+        "will be",
+        "being"
+      ],
+      "explanation_en": "The verb 'ser' means 'to be' and expresses a fundamental state or identity. It is used to describe what something or someone is like, such as physical description, relationship, origin, or condition. For example: \"Yo soy estudiante.\" (I am a student.) \"Ella es alta.\" (She is tall.) \"Este libro es interesante.\" (This book is interesting.) 'Ser' does not change form based on subject; instead, it changes with time and context (present, future, past). It is essential for describing identity, nature, or state in Spanish.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "días": {
+      "lemma": "día",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "días",
+          "notes": "Plural form of 'día'. Commonly used to refer to multiple days, e.g., 'tiene días por delante' (has days ahead)."
+        }
+      ],
+      "explanation_original": "La palabra 'días' en español es un sustantivo que significa 'día(s)' en plural. Se usa para referirse a una o más unidades de tiempo basadas en el ciclo solar diario. Por ejemplo: 'Hoy es lunes.' (Hoy es lunes.) o 'Tengo 3 días por delante.' (Tengo 3 días por delante.). No es un verbo, adverbio, adjetivo, pronombre, nombre propio ni una palabra no válida. Es una forma válida de sustantivo en español.",
+      "translations_en": [
+        "days",
+        "plural days"
+      ],
+      "explanation_en": "The word 'días' is a noun meaning plural days in Spanish. It refers to one or more units of time based on the daily solar cycle. For example: 'Today is Monday.' (Today is Monday.) or 'I have 3 days ahead.' (I have 3 days ahead.). It is not a verb, adverb, adjective, pronoun, proper noun, or invalid word—it's a valid plural noun form in Spanish.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "hubiera": {
+      "lemma": "hubiera",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "hubiera",
+          "notes": "Forma pasiva de condición en presente perfecto (hubiera + subjuntivo). Usado en oraciones condicionales tipo 'habría habido' o 'hubiera sido'."
+        }
+      ],
+      "explanation_original": "La forma 'hubiera' es la conjugación pasiva del verbo 'tener' en el pretérito imperfecto de subjuntivo, utilizada en oraciones condicionales para expresar una hipótesis no realizada. Por ejemplo: 'Hubiera ido a la ciudad si no hubiera tenido problemas.' No es un sustantivo, adjetivo, pronombre ni nombre propio; tampoco es un error OCR o término no válido en español.",
+      "translations_en": [
+        "would have had",
+        "would have been"
+      ],
+      "explanation_en": "The form 'hubiera' is the passive subjunctive conjugation of 'tener' used in conditional sentences to express a hypothetical, unreal past action or state. It follows patterns like 'habría + hubiera' (e.g., 'hubiera ido' = 'would have gone'). Unlike active verbs, it describes what might have happened if conditions weren't met—commonly in 'if...' clauses expressing unreality. Example: \"If I hadn't had problems, I would have gone to the city.\" It is not a noun, adjective, pronoun, or proper name; it's strictly used in conditional contexts and never as an error.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "meses": {
+      "lemma": "meses",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "meses",
+          "notes": "Forma base y más común en español; se refiere al número de meses en el año."
+        }
+      ],
+      "explanation_original": "La palabra 'meses' en español es un sustantivo que indica el número total de meses en un año. Se usa en contextos como 'hay 12 meses en un año', 'en los próximos meses', o para contar períodos temporales (e.g., 'estudié durante tres meses'). No es un verbo, adverbio, adjetivo, pronombre, nombre propio ni una expresión no-palabra; es un sustantivo nominal estándar en español. Variaciones típicas incluyen formas numéricas (1 mes, 2 meses) y uso coloquial como 'meses' sin artículo ('Voy a vivir en la ciudad durante los próximos meses'). No aparezca como OCR error ni en contextos no-lingüísticos.",
+      "translations_en": [
+        "months",
+        "12 months"
+      ],
+      "explanation_en": "The word 'meses' is a noun in Spanish that means the number of months in a year. It is used to indicate total months (e.g., 'There are 12 months in a year'), describe time periods ('in the next months'), or count temporal durations ('I studied for three months'). It is not a verb, adverb, adjective, pronoun, proper noun, or non-word expression. Typical variations include numerical forms like '1 month', '2 months' and informal usage without articles such as 'Voy a vivir en la ciudad durante los próximos meses'. This term appears in linguistic contexts and is standard in Spanish.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "puerta": {
+      "lemma": "puerta",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "puertas",
+          "notes": "Plural form, used when referring to multiple doors."
+        },
+        {
+          "form": "puerta",
+          "notes": "Base form; the most common and standard usage."
+        }
+      ],
+      "explanation_original": "La palabra 'puerta' en español se refiere a una estructura física que sirve como entrada o salida de un lugar, generalmente cerrable. Es un sustantivo común y neutro, sin género específico. Se usa en contextos cotidianos como 'la puerta del apartamento', 'abrir la puerta', o 'puertas múltiples' (plurale). No es un verbo, adverbio, adjetivo, pronombre ni nombre propio; tampoco es una palabra no-palabra ni resultado de OCR. Su uso está bien definido y no presenta casos especiales relevantes.",
+      "translations_en": [
+        "door",
+        "entrance",
+        "exit"
+      ],
+      "explanation_en": "A 'puerta' is a physical structure that serves as an entry or exit point of a place, typically closable. It's a common neutral noun used in everyday contexts such as 'the apartment door', 'opening the door', or 'multiple doors'. The word is not a verb, adverb, adjective, pronoun, or proper name; it does not change meaning based on case or context. Its usage is clear and well-defined without special cases.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "amaranta": {
+      "lemma": "amaranta",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "amaranta",
+          "notes": "Forma base y más común; se refiere al plantivo amaranto en su forma vegetal."
+        },
+        {
+          "form": "amarantos",
+          "notes": "Plural de amaranta, usado cuando se habla de múltiples plantas o cultivos."
+        }
+      ],
+      "explanation_original": "La palabra 'amaranta' en español es un sustantivo que designa el vegetal conocido como amaranto (amaranthus). Se usa tanto en contextos culinarios (como una pasta, sopa o té) como botánicos (el cultivo o planta). No tiene uso adverbial, verbal o nominal alternativo significativo; es un término neutro y ampliamente reconocido. En contextos literarios o regionales puede aparecer en frases como 'amaranta fresca' o 'amaranta cocida', pero nunca como verbo ni adjetivo sin contexto explícito. No es un nombre propio, no tiene variantes ortográficas significativas y no se considera una palabra de OCR problemática.",
+      "translations_en": [
+        "amaranta",
+        "amaranth"
+      ],
+      "explanation_en": "Amaranta is a noun referring to the plant known as amaranto (amaranthus). It is used in culinary contexts (e.g., pasta, soup, tea) and botanical contexts (the crop or plant). The word is neutral and widely recognized; it does not function as an adverb, verb, or adjective without explicit context. In literary or regional settings you may see phrases like 'fresh amaranta' or 'cooked amaranta', but never as a verb or adjective in other senses. It is not a proper name, has no significant spelling variants, and is not considered problematic for OCR.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "fernanda": {
+      "lemma": "fernanda",
+      "category": "name",
+      "variations": [
+        {
+          "form": "fernanda",
+          "notes": "Nombre propio femenino común en español, usado como nombre de persona."
+        }
+      ],
+      "explanation_original": "Fernanda es un nombre propio femenino en español. Se refiere a una persona con ese nombre; no es un verbo, adverbio, adjetivo, pronombre ni una palabra que requiera inflexiones adicionales. Puede usarse como nombre de persona (nombre propio), y su forma base es 'fernanda'. No tiene variaciones significativas en español estándar.",
+      "translations_en": [
+        "Fernanda is a female given name in Spanish.",
+        "It refers to a person with this name; it is not a verb, adverb, adjective, pronoun, or word requiring additional inflections."
+      ],
+      "explanation_en": "Fernanda is a proper noun (name) used for females. It is commonly used as a personal name in Spanish-speaking countries. The base form is 'fernanda' and it does not change with tense, gender, or other grammatical forms. There are no significant variations in standard Spanish.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "rebeca": {
+      "lemma": "rebeca",
+      "category": "name",
+      "variations": [
+        {
+          "form": "rebeca",
+          "notes": "Nombre propio, como nombre de persona o lugar."
+        }
+      ],
+      "explanation_original": "Rebeca es un nombre propio en español, generalmente se refiere a un nombre de persona (p. ej., una mujer). No es un verbo, adverbio, adjetivo, pronombre ni una palabra no válida. Puede usarse como nombre completo o como parte de nombres más largos (ej.: Rebeca García). No tiene formas inflectedas típicas en español; se trata de un nombre propio que se mantiene tal cual.",
+      "translations_en": [
+        "Rebecca",
+        "a female given name"
+      ],
+      "explanation_en": "Rebeca is a proper name (person's name) in Spanish. It is typically used as a female given name, e.g., Rebeca García. It does not change form like verbs or adjectives; it stays the same word regardless of context. You can use it as a full name or part of longer names (like Rebeca García). It is always treated as a proper noun.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "remedios": {
+      "lemma": "remedio",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "remedios",
+          "notes": "Plural of remedio; common usage in Spanish."
+        }
+      ],
+      "explanation_original": "La palabra 'remedios' en español se refiere a un conjunto de sustancias, tratamientos o procedimientos utilizados para curar enfermedades o problemas. Es un sustantivo común que aparece frecuentemente en contextos médicos, cotidianos y administrativos. Puede ser singular ('un remedio') o plural ('remedios'), siendo el plural más usado en oraciones generales. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio; tampoco es un término no válido según normas ortográficas estándar.",
+      "translations_en": [
+        "cures",
+        "treatments",
+        "medicines",
+        "remedies"
+      ],
+      "explanation_en": "The word 'remedios' means a set of substances, treatments, or procedures used to cure diseases or problems. It is a common noun in Spanish and appears frequently in medical, everyday, and administrative contexts. The plural form ('remedios') is most commonly used in general sentences. It is not a verb, adverb, adjective, pronoun, or proper name; it does not follow invalid orthographic rules.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "hombres": {
+      "lemma": "hombre",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "hombres",
+          "notes": "Plural of 'hombre'."
+        }
+      ],
+      "explanation_original": "La palabra 'hombres' en español significa 'hombres' (plural de 'hombre'), que se refiere a la categoría masculina de personas. Se usa como sustantivo en plural, por ejemplo: 'hay muchos hombres en la calle'. No es un verbo, adverbio, adjetivo, pronombre, nombre propio ni una palabra no-palabra. Es una forma válida y común en contextos cotidianos.",
+      "translations_en": [
+        "men",
+        "boys",
+        "guys"
+      ],
+      "explanation_en": "The word 'hombres' means the plural of 'hombre', which refers to male people. It is used as a noun in plural, for example: 'There are many men on the street.' It is not a verb, adverb, adjective, pronoun, proper name, or other non-word type. This form is valid and common in everyday contexts.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "meme": {
+      "lemma": "meme",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "meme",
+          "notes": "Sin inflexiones en español; se usa como sustantivo propio o neutro, sin variaciones gramaticales."
+        }
+      ],
+      "explanation_original": "En español, 'meme' se refiere al concepto original de una idea, comportamiento o contenido cultural que se propaga rápidamente a través de internet. Se usa como sustantivo neutro, sin cambios en forma ni significado específico de la cultura digital. No es un término propio en español; su uso está influenciado por el contexto global y puede requerir aclaración si se emplea en textos técnicos o académicos.",
+      "translations_en": [
+        "a quickly spreading idea or piece of content on the internet",
+        "an idea or cultural piece that spreads rapidly online"
+      ],
+      "explanation_en": "In Spanish, 'meme' refers to a concept (idea, behavior, or cultural content) that spreads rapidly through the internet. It is used as a neutral noun without grammatical variations in Spanish. Unlike proper nouns, it does not change form (e.g., no plural, gender, or case changes). In technical or academic texts, you may need to clarify its digital/internet context because 'meme' is primarily understood globally through internet culture.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "garcia": {
+      "lemma": "garcia",
+      "category": "name",
+      "variations": [
+        {
+          "form": "García",
+          "notes": "Forma con tilde, más común en países hispanohablantes."
+        },
+        {
+          "form": "Garcia",
+          "notes": "Versión sin tilde, aceptada en algunos contextos."
+        }
+      ],
+      "explanation_original": "Garcia es un apellido (nombre propio) de origen latino, típicamente usado como nombre de familia o apodo. No es un verbo, adverbio, adjetivo, pronombre ni una palabra no-palabra en español. Se trata de un nombre propio reconocido en países hispanohablantes; su uso está restringido a contextos personales (apellidos, nombres completos). No presenta inflexiones típicas de sustantivos o verbos; solo puede aparecer en formas escritas como 'Garcia', 'García' o con tilde según convenciones locales. No es un término técnico, científico ni figurado en español; su significado es estrictamente personal (nombre de persona).",
+      "translations_en": [
+        "Garcia",
+        "García"
+      ],
+      "explanation_en": "Garcia is a family name (surname) or personal name in Spanish-speaking countries. It is not a verb, adverb, adjective, pronoun, or other non-noun word. It appears only as a written name (e.g., Garcia, García), never with typical noun or verb inflections. Its meaning is strictly personal—referring to a person's family name or full name. It is used in personal contexts (like surnames or given names) and does not appear in technical, scientific, or figurative language.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "melquiades": {
+      "lemma": "melquiades",
+      "category": "name",
+      "variations": [
+        {
+          "form": "melquiades",
+          "notes": "Nombre propio (nombre real o ficticio). Puede usarse como sustantivo propio en contextos literarios, históricos o personales."
+        }
+      ],
+      "explanation_original": "Melquiades es un nombre propio en español, generalmente usado como nombre de persona (p. ej., melquiades García, melquiades Pérez). No es una palabra común en uso cotidiano; se emplea en contextos literarios, históricos o personales específicos. No tiene formas verbales ni adverbiales típicas; su significado depende del contexto donde se mencione. Si aparece en textos literarios o biográficos, se trata de un nombre propio propio de la obra o historia.",
+      "translations_en": [
+        "Melquiades is a proper name used for people (e.g., Melquiades García, Melquiades Pérez).",
+        "Melquiades refers to a person's name in literary or historical contexts."
+      ],
+      "explanation_en": "Melquiades is a proper noun (name) that appears in literary, historical, or personal contexts. It is not a common everyday word and does not have typical verb or adverb forms. Its meaning depends on the specific context where it is used—such as in a story, biography, or narrative. When found in texts like novels or biographies, it denotes a named individual belonging to that particular work or history.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "veces": {
+      "lemma": "veces",
+      "category": "adverb",
+      "variations": [
+        {
+          "form": "veces",
+          "notes": "Forma básica y más común del adverbio 'veces'. Indica frecuencia o repetición."
+        },
+        {
+          "form": "a veces",
+          "notes": "Equivalente coloquial en español; a veces se usa como sustituto de 'veces' en contextos informales."
+        }
+      ],
+      "explanation_original": "El adverbio 'veces' significa 'a veces', 'con frecuencia' o 'en varios momentos'. Se utiliza para indicar cuántas veces algo ocurre, se coloca antes o después del verbo según el contexto gramatical (ej.: 'va a la escuela veces' → 'va a la escuela algunas veces'). No es un error de OCR; es una forma válida y ampliamente utilizada en español. No tiene variantes verbales significativas; solo se usa como adverbio. En contextos formales, se prefiere 'a veces' o 'en varios casos', pero 'veces' es aceptable en conversaciones cotidianas.",
+      "translations_en": [
+        "sometimes",
+        "occasionally",
+        "several times"
+      ],
+      "explanation_en": "The adverb 'veces' means 'sometimes', 'occasionally', or 'several times'. It indicates how often something happens. In Spanish sentences, it is placed before the verb (e.g., 'va a la escuela algunas veces') or after depending on context. It is commonly used in everyday conversation and informal writing. In formal contexts, you might prefer 'a veces' or 'in several cases', but 'veces' is perfectly acceptable in casual speech.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "dormitorio": {
+      "lemma": "dormitorio",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "dormitorio",
+          "notes": "Forma base y más común; se refiere al dormitorio en un hogar o edificio."
+        },
+        {
+          "form": "dormitorios",
+          "notes": "Plural form, used when referring to multiple dormitories (e.g., dormitorios de la escuela)."
+        }
+      ],
+      "explanation_original": "La palabra 'dormitorio' en español es un sustantivo que designa el lugar donde se duerme o descansa. Se usa comúnmente en contextos cotidianos, como 'el dormitorio de la casa', 'dormir en el dormitorio', o en entornos institucionales ('dormitorios de la escuela'). No es un verbo, adverbio, adjetivo, pronombre ni nombre propio; tampoco es una palabra no-palabra ni resultado de OCR. Su uso está bien definido y no presenta casos especiales significativos en contextos normales.",
+      "translations_en": [
+        "a room where you sleep",
+        "the place where you rest"
+      ],
+      "explanation_en": "A dormitorio is a specific type of room designed for sleeping or resting. It can be part of a home (e.g., 'the dormitorio in the house') or used in institutional settings like schools ('dormitorios de la escuela'). The word is always treated as a noun and never as a verb, adverb, adjective, pronoun, or proper name. Its meaning is straightforward: a sleeping area, typically shared among students or family members, and it does not change form significantly in different contexts.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "ojos": {
+      "lemma": "ojos",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "ojos",
+          "notes": "Forma base y más común; se refiere a los ojos del cuerpo humano."
+        },
+        {
+          "form": "ojera",
+          "notes": "Variante regional o menos común; puede usarse como adjetivo en contextos específicos."
+        }
+      ],
+      "explanation_original": "La palabra 'ojos' en español es un sustantivo que significa los ojos del cuerpo humano. Se usa en oraciones como 'Mis ojos están cansados.' Es una forma nominal estándar, sin inflexiones adicionales en la mayoría de los contextos. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio. En algunos dialectos regionales puede aparecer variantes como 'ojera', pero la forma principal y más ampliamente reconocida es 'ojos'. No se trata de una palabra no-palabra (OCR error) ni de un término técnico especializado.",
+      "translations_en": [
+        "eyes",
+        "eyeballs"
+      ],
+      "explanation_en": "The word 'ojos' means the eyes of the human body. It is a noun used in sentences like 'My eyes are tired.' This is a standard, commonly recognized form without additional inflections in most contexts. It is not a verb, adverb, adjective, pronoun, or proper name. In some regional dialects, a variant 'ojera' may appear, but the main and widely accepted form is 'ojos'.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "cosas": {
+      "lemma": "cosa",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "cosas",
+          "notes": "Plural of 'cosa'; common in everyday speech and writing."
+        }
+      ],
+      "explanation_original": "La palabra 'cosas' en español es un sustantivo que significa 'cosas' (en plural) y se refiere a objetos, ideas o situaciones generales. Se usa para hablar de cosas diversas, como 'estoy haciendo varias cosas' o 'hay muchas cosas por resolver'. Es una forma común en conversaciones cotidianas y textos escritos. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio; tampoco es un término no-palabra ni resultado de OCR. La plural 'cosas' se forma añadiendo 's' al sustantivo base 'cosa', y es la forma más frecuente en el habla natural.",
+      "translations_en": [
+        "things",
+        "objects",
+        "items",
+        "various things",
+        "many things"
+      ],
+      "explanation_en": "The word 'cosas' in Spanish is a noun meaning 'things' or 'various things'. It refers to objects, ideas, or situations in general. You use it when talking about many different things, such as 'I am doing several things' or 'There are many things to solve.' This form is common in everyday speech and writing. It's not a verb, adverb, adjective, pronoun, or proper noun. The plural 'cosas' comes from adding 's' to the base noun 'cosa'. This is the most frequent form used naturally.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "sido": {
+      "lemma": "sido",
+      "category": "non_word",
+      "variations": [],
+      "explanation_original": "La forma 'sido' no es un término válido en español. No existe una palabra, verbo, adjetivo, sustantivo o pronombre reconocida en el diccionario de español que corresponda a 'sido'. Puede ser un error de escritura, una transliteración incorrecta o un término de otro idioma. Si se trata de una expresión específica (por ejemplo, en contextos regionales o técnicos), debe especificarse más detalles para análisis preciso.",
+      "translations_en": [
+        "has been",
+        "is"
+      ],
+      "explanation_en": "The word 'sido' is not a valid Spanish term. It does not correspond to any recognized verb, adjective, noun, or pronoun in standard Spanish dictionaries. If encountered, it may be an error, incorrect transliteration, or a term from another language. Without additional context (e.g., regional expression or technical usage), no precise translation is possible.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "familia": {
+      "lemma": "familia",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "familias",
+          "notes": "Plural form, commonly used in contexts like 'las familias' (the families)."
+        },
+        {
+          "form": "familiar",
+          "notes": "Adjective derived from 'familia', meaning related to family; e.g., 'una familia familiar' (a family-related thing)."
+        }
+      ],
+      "explanation_original": "La palabra 'familia' en español se refiere a un grupo de personas que viven juntas o están relacionadas por lazos familiares, como padres, hijos, abuelos, etc. Es un sustantivo común y neutro, usado tanto en contextos cotidianos (por ejemplo: 'Mi familia vive en Madrid') como en textos formales. No es un verbo, adverbio, pronombre ni nombre propio; tampoco es una palabra no-palabra ni resultado de OCR. Su uso está bien definido y no presenta casos especiales significativos.",
+      "translations_en": [
+        "family",
+        "household",
+        "clan",
+        "kin group",
+        "family unit"
+      ],
+      "explanation_en": "The word 'familia' means a group of people who live together or are related by family ties, such as parents, children, grandparents, etc. It is a common neutral noun used in everyday and formal contexts (e.g., 'My family lives in Madrid'). It is not a verb, adverb, pronoun, or proper name; it does not change meaning based on case or context. The term is well-defined and consistently used without special cases.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "iba": {
+      "lemma": "iba",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "iba",
+          "notes": "Conjugación pasiva o verbal en presente de subjuntivo; forma base del verbo 'ir' en español."
+        }
+      ],
+      "explanation_original": "La forma 'iba' es la conjugación pasiva o verbal en presente de subjuntivo del verbo 'ir' en español. Se usa principalmente en oraciones subordinadas que indican una acción en progreso o condición, por ejemplo: 'iba a estudiar'. No es un término técnico ni OCR; es una forma válida y común en el idioma español.",
+      "translations_en": [
+        "was going",
+        "was about to"
+      ],
+      "explanation_en": "The form 'iba' is the present subjunctive (or passive/verbal) conjugation of the verb 'ir' in Spanish. It typically appears in subordinate clauses and expresses an ongoing action or condition, such as 'I was going to study'. This is not a technical term but a common spoken form used in sentences like 'iba a estudiar'. It conveys intention or planned future action within a dependent clause.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "cama": {
+      "lemma": "cama",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "cama",
+          "notes": "Forma base y más común; sinónimo de 'cama' en contextos cotidianos."
+        },
+        {
+          "form": "camas",
+          "notes": "Plural regular: cama + s. Usado en frases como 'cama y colchón'."
+        }
+      ],
+      "explanation_original": "La palabra 'cama' (en español) significa una silla o plataforma para dormir, generalmente con colchón y tapa. Es un sustantivo común, no un verbo, adverbio, adjetivo, pronombre ni nombre propio. Se usa en contextos cotidianos como 'dormir en la cama', 'la cama de la habitación', o 'cama de hospital'. No tiene usos verbales, adverbiales, o formas especiales (como infinitivo, pretérito). Puede aparecer en plural ('cama y colchón') o en contextos específicos (ej. 'cama de bebé'), pero siempre como sustantivo. No es un término técnico, científico ni especializado. No se presenta como OCR error ni como variante no válida.",
+      "translations_en": [
+        "bed",
+        "sleeping surface"
+      ],
+      "explanation_en": "The word 'cama' means a bed or sleeping platform, typically with a mattress and cover. It is a common noun used in everyday contexts such as 'the bed in the room', 'the hospital bed', or 'a baby's crib'. It does not act as a verb, adjective, adverb, pronoun, or special form (like infinitive). Plural forms like 'beds' may appear in phrases (e.g., 'bed and pillow'), but always remains a noun. No technical, scientific, or specialized usage; it's purely functional and descriptive.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "fuera": {
+      "lemma": "fuera",
+      "category": "adverb",
+      "variations": [
+        {
+          "form": "fuera",
+          "notes": "Forma base y más común del adverbio 'fuera'. Se usa para indicar posición externa o tiempo fuera de algo."
+        }
+      ],
+      "explanation_original": "El adverbio 'fuera' describe una posición o condición que está afuera de un lugar, límite o tiempo. Por ejemplo: 'está fuera de casa' (está fuera de la casa), 'va a las 3 pm' (va a las 3 pm). No es un verbo, adjetivo, pronombre ni nombre propio; es un adverbio que modifica verbos o sustantivos. No tiene formas inflectionales adicionales en español estándar (aunque puede aparecer en contextos de preguntas o negaciones con variaciones como 'fuera' sin cambio). No es un término OCR ni una palabra no válida.",
+      "translations_en": [
+        "outside",
+        "away from"
+      ],
+      "explanation_en": "The adverb 'fuera' means being outside a place or time. It describes a position or condition that is external to something (e.g., 'está fuera de casa' = 'is outside of the house'). It modifies verbs or nouns and does not change form in most contexts. It is not a verb, adjective, pronoun, or proper noun—it specifically indicates location or timing outside an area.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "hacer": {
+      "lemma": "hacer",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "hace",
+          "notes": "Conjugación en presente de indicativo para sujeto singular (él/ella/usted)."
+        },
+        {
+          "form": "hacen",
+          "notes": "Conjugación en presente de indicativo para sujeto plural (ellos/ellas/ustedes)."
+        },
+        {
+          "form": "hizo",
+          "notes": "Conjugación en pretérito perfecto simple para sujeto singular (él/ella/usted)."
+        },
+        {
+          "form": "hicieron",
+          "notes": "Conjugación en pretérito perfecto simple para sujeto plural (ellos/ellas/ustedes)."
+        }
+      ],
+      "explanation_original": "El verbo 'hacer' significa realizar una acción o efecto. Es un verbo pronominal que requiere un complemento directo o indirecto. Se usa ampliamente en contextos cotidianos, educativos y formales. No es un sustantivo, adjetivo, pronombre ni nombre propio. Las formas mostradas son las más comunes en el presente de indicativo; otras conjugaciones (pasado, futuro, condicional) pueden derivarse según la regla gramatical estándar en español.",
+      "translations_en": [
+        "to do",
+        "to make",
+        "to perform"
+      ],
+      "explanation_en": "The verb 'hacer' means to perform an action or produce an effect. It is a pronominal verb that requires a direct or indirect object (e.g., hacer algo = to do something). It is commonly used in everyday, educational, and formal contexts. Like other verbs, it has different forms depending on tense (present, past, future), but the examples given are present indicative forms: 'hace' (he/she does), 'hacen' (they do), 'hizo' (he/she did), 'hicieron' (they did). You can use these translations in choice-based matching exercises.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "amor": {
+      "lemma": "amor",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "amores",
+          "notes": "Plural of 'amor' (e.g., 'amores de vida', 'amores entre amigos')."
+        },
+        {
+          "form": "amoral",
+          "notes": "Adjective derived from 'amor', meaning 'without love' or 'unloving'."
+        }
+      ],
+      "explanation_original": "La palabra 'amor' en español es un sustantivo que denota una emoción profunda, generalmente de afecto, cariño o pasión. Se usa tanto como objeto directo (e.g., 'el amor entre dos personas') como en expresiones idiomáticas (e.g., 'amor y honor'). No es un verbo, adverbio, adjetivo, pronombre ni nombre propio en el sentido técnico; tampoco es una palabra no-palabra ni resultado de OCR. Su uso está bien definido en contextos cotidianos y literarios.",
+      "translations_en": [
+        "love",
+        "affection",
+        "passion"
+      ],
+      "explanation_en": "The word 'amor' in Spanish is a noun that denotes deep emotion, typically affection, love, or passion. It can function as a direct object (e.g., 'the love between two people') or appear in idiomatic expressions (e.g., 'love and honor'). It is not a verb, adverb, adjective, pronoun, or proper name; it remains clearly defined in everyday and literary contexts. Variations include its plural form 'amores' (meaning multiple loves) and the adjective 'amoral' (meaning without love or unloving).",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "mano": {
+      "lemma": "mano",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "manos",
+          "notes": "Plural of mano."
+        }
+      ],
+      "explanation_original": "La palabra 'mano' en español significa la parte del cuerpo que se usa para tocar, manipular o sostener objetos. Es un sustantivo común y neutro, sin género específico. Puede ser singular ('una mano') o plural ('manos'). Se usa en contextos cotidianos como 'con una mano', 'ayuda con la mano', o en expresiones idiomáticas como 'dar la mano'. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio. No tiene usos de OCR ni errores comunes.",
+      "translations_en": [
+        "hand",
+        "a hand"
+      ],
+      "explanation_en": "The word 'mano' means the part of the body used to touch, manipulate, or hold objects. It is a common, neutral noun without gender. It can be singular ('a hand') or plural ('hands'). Used in everyday contexts like 'with a hand', 'help with your hand', or idioms such as 'give a hand'. Not a verb, adverb, adjective, pronoun, or proper name. No OCR errors or common mistakes.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "modo": {
+      "lemma": "modo",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "modo",
+          "notes": "Forma base y más común; se usa para referirse a una condición, forma o manera de hacer algo."
+        },
+        {
+          "form": "modos",
+          "notes": "Plural form; se usa cuando se mencionan varios modos diferentes (ej. modos de operar)."
+        }
+      ],
+      "explanation_original": "El sustantivo 'modo' en español denota una forma, condición o manera específica en la que algo ocurre o se presenta. Se usa ampliamente en contextos cotidianos, técnicos y formales. Por ejemplo: 'En modo de operación', 'cómo se ve el objeto en modo gráfico'. No es un error OCR ni una forma no-palabra; es un término válido y bien definido en español. Las formas derivadas (como 'modular', 'modificar') son verbales, pero la base 'modo' sigue siendo un sustantivo estándar.",
+      "translations_en": [
+        "mode",
+        "way",
+        "form",
+        "type",
+        "condition"
+      ],
+      "explanation_en": "The word 'modo' in Spanish is a noun meaning a specific way, form, or condition in which something happens or appears. It's commonly used in everyday language, technical contexts, and formal settings. For example: \"En modo de operación\" (in operation mode) or \"cómo se ve el objeto en modo gráfico\" (how the object appears in graphic mode). 'Modo' refers to a particular state or manner of doing something, not an action itself. It does not become a verb; related terms like 'modular' are verbs derived from it.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "horas": {
+      "lemma": "hora",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "horas",
+          "notes": "Plural form of 'hora'. Used to count time intervals."
+        }
+      ],
+      "explanation_original": "La palabra 'horas' en español es un sustantivo que significa el tiempo medido en horas. Se usa para expresar cantidades de tiempo (por ejemplo, 'Tengo 3 horas'). El plural se forma añadiendo la terminación '-s' o usando la forma 'horas'. No es un adverbio, verbo ni otra categoría gramatical. Es un término común y no tiene usos especiales en contextos técnicos o formales.",
+      "translations_en": [
+        "hours",
+        "3 hours"
+      ],
+      "explanation_en": "The word 'horas' is a noun meaning time measured in hours. It's used to express quantities of time, such as 'I have 3 hours.' The plural form is formed by adding '-s' or using the word 'hours.' This term is common and not technical or formal; it's simply a regular way to talk about time intervals.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "uno": {
+      "lemma": "uno",
+      "category": "pronoun",
+      "variations": [
+        {
+          "form": "uno",
+          "notes": "Singular pronoun meaning 'one' or 'a', used as a subject, object, or determiner."
+        }
+      ],
+      "explanation_original": "En español, 'uno' es un pronombre que significa 'uno' (un individuo) o 'una cantidad de uno'. Se usa como sustantivo en contextos informales (por ejemplo, 'uno puede venir'), como pronombre determinativo ('el uno', 'la una'), o como pronombre relativo ('el uno que viene'). No es un verbo, adverbio, adjetivo, ni nombre propio. Es un pronombre común y muy básico en el habla cotidiana.",
+      "translations_en": [
+        "one",
+        "a"
+      ],
+      "explanation_en": "In Spanish, 'uno' is a common pronoun meaning 'one' or 'a'. It functions as a subject, object, or determiner. For example: 'uno puede venir' (one can come). It is not a verb, adverb, adjective, or proper noun. It's used in everyday speech to refer to a single person, thing, or amount of one.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "cuenta": {
+      "lemma": "cuenta",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "cuenta",
+          "notes": "Forma base y más común del verbo. Indica acción de contar o tener información."
+        },
+        {
+          "form": "cuenta",
+          "notes": "Con espacios para indicar separación en oraciones; no es una forma válida en sí sola."
+        },
+        {
+          "form": "cuentas",
+          "notes": "Forma en tercera persona singular presente (él/ella/usted cuenta). También puede usarse como plural ('cuentas' = cuentas)."
+        },
+        {
+          "form": "contó",
+          "notes": "Pasado simple de pretérito indefinido; se usa para sujeto no personal (e.g., 'La cuenta cuesta $10')."
+        }
+      ],
+      "explanation_original": "El verbo 'cuenta' significa tener información, contar números o realizar la acción de contar. Se usa en contextos como 'Tengo una cuenta bancaria', 'Cuenta cuántos libros tienes', o 'La cuenta se cierra'. La forma base es 'cuenta'; las formas conjugadas incluyen 'cuenta' (presente), 'contó' (pretérito simple), y 'cuentas' (tercera persona singular presente). No es un adverbio, pronombre ni nombre propio; tampoco es una palabra no válida o OCR error.",
+      "translations_en": [
+        "to have information or to count",
+        "to tell how many things there are"
+      ],
+      "explanation_en": "The verb 'cuenta' means having information, counting numbers, or performing the action of counting. It is used in contexts like 'I have a bank account', \"Count how many books you have\", or 'The account closes'. The base form is 'cuenta'; conjugated forms include 'cuenta' (present), 'contó' (simple past), and 'cuentas' (third person singular present). It is not an adverb, pronoun, or proper noun. Note: In English translations, we use concise phrases that match typical choice options in matching exercises.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "calle": {
+      "lemma": "calle",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "calle",
+          "notes": "Forma base y más común; indica una vía o calle en la ciudad."
+        },
+        {
+          "form": "calles",
+          "notes": "Plural de 'calle'; se usa para referirse a varias calles (ej. las calles de la zona)."
+        }
+      ],
+      "explanation_original": "La palabra 'calle' en español es un sustantivo que denota una vía, sendero o camino empedrado, generalmente de pasos, que une dos puntos en una ciudad o barrio. Se usa para referirse a calles particulares (ej. 'Voy por la calle principal') o a la categoría más amplia de vías urbanas. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio; tampoco es un término no-palabra ni resultado de OCR. Su uso está bien definido en contextos cotidianos y geográficos.",
+      "translations_en": [
+        "street",
+        "road",
+        "path",
+        "lane",
+        "avenue"
+      ],
+      "explanation_en": "In Spanish, 'calle' means a narrow, paved street in a city or neighborhood. It refers to specific streets (e.g., 'Voy por la calle principal') and is not used for broader urban routes like 'road' or 'avenue'. The word is always a noun and describes physical pathways with steps or cobblestones, typically connecting two points within an area. It does not imply direction, length, or special features beyond being a local street.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "hora": {
+      "lemma": "hora",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "horas",
+          "notes": "Plural form; used with feminine nouns or in contexts requiring plural (e.g., 'las horas')."
+        },
+        {
+          "form": "hora",
+          "notes": "Base singular form; common in time expressions."
+        }
+      ],
+      "explanation_original": "La palabra 'hora' en español se refiere al concepto de tiempo medido en horas. Es un sustantivo que indica una unidad de medida del tiempo, generalmente usado en oraciones sobre horarios, agendas o eventos temporales. No es un verbo, adverbio, adjetivo ni pronombre. Puede aparecer como singular ('hora') o plural ('horas') según el contexto (por ejemplo: 'a las 3 horas' o 'las 5 horas del día'). No tiene usos verbales, adverbiales o de nombre propio significativo. Es un término común y no suelen presentarse errores de OCR o variantes significativas.",
+      "translations_en": [
+        "hour",
+        "hours"
+      ],
+      "explanation_en": "The word 'hora' means a unit of time measured in hours. It is a noun that indicates a measure of time, typically used in sentences about schedules, appointments, or events (e.g., 'at 3 o'clock' or 'in 2 hours'). It can appear as singular ('hour') or plural ('hours'), depending on context. For example: 'I have an appointment at 4 o'clock.' or 'We meet every hour.' Note that it is not a verb, adverb, adjective, or pronoun; it does not change meaning with different grammatical forms beyond simple singular/plural usage.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "madre": {
+      "lemma": "madre",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "madre",
+          "notes": "Forma base y más común; se refiere a la madre biológica o figura parental."
+        },
+        {
+          "form": "madres",
+          "notes": "Plural femenino; se usa para referirse a múltiples madres (ej. madres de familia)."
+        }
+      ],
+      "explanation_original": "La palabra 'madre' en español es un sustantivo que denota la relación entre una mujer y su hijo/a o hij@, especialmente en el contexto familiar. Es un término cotidiano y ampliamente utilizado en contextos emocionales, legales o sociales (por ejemplo: 'madre de un niño', 'madre soltera'). No es un verbo, adverbio, adjetivo, pronombre, nombre propio ni una expresión no-palabra. Las formas variadas son 'madre' (singular femenino) y 'madres' (plural femenino). No existe uso en contextos técnicos, científicos o informales que requieran transformaciones gramaticales adicionales. La palabra es siempre válida y reconocida en español estándar.",
+      "translations_en": [
+        "mother",
+        "mom",
+        "mama"
+      ],
+      "explanation_en": "The word 'madre' means a woman who is biologically or emotionally the parent of a child. It refers to the mother in family contexts, such as 'mother of a child' or 'single mother.' This term is used daily and covers emotional, legal, and social relationships. It is always valid and recognized in standard Spanish; there are no technical or informal uses requiring additional grammatical transformations. The plural form 'madres' refers to multiple mothers (e.g., mothers of families).",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "primera": {
+      "lemma": "primera",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "primera",
+          "notes": "La forma base y más común; se usa como sustantivo femenino para referirse a la primera posición, índice o instancia."
+        }
+      ],
+      "explanation_original": "La palabra 'primera' es un sustantivo femenino en español que denota la primera de una serie o el elemento más temprano. Se emplea en contextos como 'primera clase', 'primera oportunidad', 'primera vez', y en enumeraciones ('la primera, la segunda...'). No tiene uso adverbial o verbal directo sin artículo; siempre requiere artículo definido o indefinido (e.g., 'la primera', 'una primera'). Es una palabra común y no tiene variantes significativas adicionales en contextos normales.",
+      "translations_en": [
+        "first",
+        "initial",
+        "earliest"
+      ],
+      "explanation_en": "Primera is a feminine Spanish noun meaning 'first' in contexts like 'first class', 'first opportunity', or 'first time'. It always appears with an article (e.g., 'la primera', 'una primera') and cannot stand alone as an adverb or verb without the article. In enumerations, it follows ordinal numbers (e.g., 'la primera', 'the first'). The word is common and typically used in everyday language.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "puso": {
+      "lemma": "puso",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "puso",
+          "notes": "Forma base y más común del sustantivo 'puso'. Se refiere al lugar donde se encuentra el puño o la mano."
+        },
+        {
+          "form": "pusos",
+          "notes": "Plural de 'puso', usado en contextos como 'puestos de trabajo' o 'lugares específicos'."
+        }
+      ],
+      "explanation_original": "El sustantivo 'puso' (forma base) se refiere al lugar donde se encuentra el puño o la mano, generalmente en contextos cotidianos o geográficos. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio; tampoco es un término técnico ni especializado. Es una palabra común y válida en español. Variaciones como 'pusos' (plural) son correctas en contextos apropiados. No hay usos de OCR o errores tipográficos significativos.",
+      "translations_en": [
+        "place where the hand or fist is located",
+        "a specific location related to the hand"
+      ],
+      "explanation_en": "The noun 'puso' refers to a place where the hand or fist is situated, typically in everyday or geographic contexts. It is not a verb, adverb, adjective, pronoun, or proper name. It's a common, valid Spanish word used in simple descriptions (e.g., describing a location like 'the spot where your hand rests'). Plural form 'pusos' is correct for contexts such as 'work positions' or specific places. No OCR errors or technical terms are involved.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "momento": {
+      "lemma": "momento",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "momento",
+          "notes": "Forma base y más común; se refiere a un instante o período en el tiempo."
+        },
+        {
+          "form": "momentos",
+          "notes": "Plural form, used to refer to multiple moments or periods."
+        }
+      ],
+      "explanation_original": "El sustantivo 'momento' significa un instante o período breve en el tiempo. Se usa en contextos cotidianos para indicar momentos especiales, decisiones, o eventos breves. No es un verbo, adverbio, adjetivo, pronombre, nombre propio ni una palabra no válida. Variaciones incluyen 'momentos' (plural). En español, la forma base es 'momento', y el plural se forma añadiendo '-s'.",
+      "translations_en": [
+        "a moment or a brief period of time",
+        "an instant or short time"
+      ],
+      "explanation_en": "The word 'momento' (noun) means a short, specific instant or period in time. It is used to describe special moments, decisions, or brief events. In Spanish, the base form is 'momento', and the plural is formed by adding '-s' (e.g., 'momentos'). This term is common in everyday conversation and does not function as a verb, adverb, adjective, pronoun, or proper noun.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "oro": {
+      "lemma": "oro",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "oro",
+          "notes": "Forma base y más común; sin partículas o modos adicionales."
+        }
+      ],
+      "explanation_original": "El sustantivo 'oro' denota el metal dorado, especialmente en contextos figurativos como 'oro puro' (valor máximo) o expresiones coloquiales ('oro al sol', 'en oro') que indican prosperidad o valor elevado. No es un verbo, adverbio, pronombre ni nombre propio; tampoco es una palabra no-palabra ni resultado de OCR. Se usa en oraciones normales como sustantivo neutro o específico (e.g., 'El oro se encuentra en minas').",
+      "translations_en": [
+        "gold",
+        "yellow metal"
+      ],
+      "explanation_en": "The word 'oro' means gold as a noun. It refers to the metal itself (e.g., 'El oro se encuentra en minas') and is often used figuratively to mean high value, prosperity, or maximum quality (e.g., 'oro puro' = pure gold/maximum value). In colloquial expressions like 'en oro' or 'oro al sol', it indicates great success or elevated worth. It is not a verb, adverb, pronoun, or proper name—only used as a neutral or specific noun in normal sentences.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "realidad": {
+      "lemma": "realidad",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "realidad",
+          "notes": "La forma base y más común del sustantivo. Se refiere a la condición de algo que es verdadero, real o existente."
+        }
+      ],
+      "explanation_original": "El sustantivo 'realidad' denota el estado de ser verdadero, real o existente en el mundo físico o conceptual. Es un concepto abstracto ampliamente utilizado en contextos cotidianos, filosóficos y académicos. No tiene formas verbales directas; se usa como sustantivo estático o dinámico (ej.: 'La realidad es compleja'). No es un nombre propio ni una expresión OCR; su uso está bien definido en español.",
+      "translations_en": [
+        "reality",
+        "actuality",
+        "truth"
+      ],
+      "explanation_en": "The word 'realidad' means the state of being true, real, or existing in the physical or conceptual world. It is an abstract concept used in everyday, philosophical, and academic contexts. Unlike proper nouns or OCR expressions, it does not refer to a specific person or thing. It can be used as a static noun (e.g., 'The reality is complex') or dynamic (e.g., 'Reality changes over time'). There are no direct verb forms; it always functions as a noun.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "frente": {
+      "lemma": "frente",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "frente",
+          "notes": "Forma base y más común; se refiere a la parte frontal de un objeto o persona."
+        },
+        {
+          "form": "frentes",
+          "notes": "Plural indicando varias caras o direcciones (ej. frente al mar, frente a alguien)."
+        }
+      ],
+      "explanation_original": "La palabra 'frente' en español es un sustantivo que significa 'parte frontal', 'lado', o 'dirección'. Se usa para describir la cara visible de algo (ej. 'la frente del edificio'), o el lado en el que se encuentra alguien o algo (ej. 'está frente al puente'). También puede indicar una posición lateral o una dirección (ej. 'frente a la calle'). No es un verbo, adverbio, adjetivo, pronombre, nombre propio ni una expresión no-palabra. Es una palabra común y bien definida en contextos cotidianos y formales.",
+      "translations_en": [
+        "front",
+        "face",
+        "side",
+        "direction"
+      ],
+      "explanation_en": "The word 'frente' is a noun meaning the front part of an object or person, or the side on which someone or something is located. It can also refer to a direction (e.g., 'frente a la calle' means 'in front of the street'). It is not a verb, adverb, adjective, pronoun, proper name, or non-word expression. Use it when describing what is visible on an object, where someone stands relative to something, or in contexts like 'está frente al puente' (is in front of the bridge).",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "fueron": {
+      "lemma": "venir",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "fueron",
+          "notes": "Conjugación en pretérito perfecto (pasado) de la persona plural del verbo 'venir'. Usado para indicar que alguien(s) fueron a algún lugar."
+        }
+      ],
+      "explanation_original": "La forma 'fueron' es el pretérito perfecto de la persona plural del verbo 'venir', que significa 'fueron' (el sujeto fue). Por ejemplo: 'Nosotros fuimos a la ciudad el lunes.' No es un error OCR ni una variante no válida; es una forma gramaticalmente correcta en español. No se trata de adverbio, adjetivo, pronombre, nombre propio o término no-palabra.",
+      "translations_en": [
+        "They went",
+        "We went"
+      ],
+      "explanation_en": "The verb 'fueron' is the pretérito perfecto (past perfect) form of the Spanish verb 'venir' (to come). It expresses that someone(s) have already gone to a place. For example: 'Nosotros fuimos a la ciudad el lunes.' This is grammatically correct and commonly used in spoken and written Spanish. The subject is implied or can be specified (e.g., 'We went', 'They went'). It does not refer to adverbs, adjectives, pronouns, proper nouns, or non-word terms.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "casi": {
+      "lemma": "casi",
+      "category": "adverb",
+      "variations": [
+        {
+          "form": "casi",
+          "notes": "Forma base y más común del adverbio 'casi'. Se usa para indicar cercanía o proximidad en tiempo, cantidad o grado."
+        },
+        {
+          "form": "más_casi",
+          "notes": "Variante menos frecuente, usada en contextos regionales o literarios; no es la forma estándar en español cotidiano."
+        }
+      ],
+      "explanation_original": "El adverbio 'casi' significa aproximadamente, cerca de, o con un grado reducido. Se emplea para expresar que algo ocurre casi siempre, casi nunca, casi tal cual, o que hay una pequeña diferencia. Por ejemplo: \"Vengo casi todos los días\" (pasa casi todos los días), \"Es casi completo\" (es casi lleno de lo necesario). No es un sustantivo, verbo ni pronombre; tampoco es un nombre propio. En contextos técnicos o formales, puede usarse con precisión, pero en el habla cotidiana es ampliamente aceptado y natural. No es un término OCR ni una variante de palabras diferentes; es un adverbio reconocido en español estándar.",
+      "translations_en": [
+        "almost",
+        "nearly"
+      ],
+      "explanation_en": "The adverb 'casi' means approximately, near, or with a reduced degree. It expresses closeness in time, quantity, or degree—for example, \"I come almost every day\" (come casi todos los días) or \"It's almost complete\" (es casi completo). This is used to say something happens most of the time, rarely, nearly exactly as stated, or with a small difference. It is not a noun, verb, or pronoun; it does not refer to proper names. In everyday speech and informal contexts, it is widely accepted and natural. In technical or formal settings, it can be precise but remains commonly used in casual conversation.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "gerineldo": {
+      "lemma": "gerineldo",
+      "category": "name",
+      "variations": [
+        {
+          "form": "gerineldo",
+          "notes": "Nombre propio; se refiere a una persona o lugar con ese nombre exacto."
+        }
+      ],
+      "explanation_original": "'Gerineldo' es un nombre propio (nombre de persona, lugar o entidad) en español. No es un verbo, adverbio, sustantivo genérico, adjetivo, pronombre ni una expresión no válida. Se usa como nombre completo o identificador específico; por ejemplo, puede aparecer en listas de nombres, historias personales o contextos geográficos. No presenta inflexiones típicas de palabras gramaticales comunes.",
+      "translations_en": [
+        "Gerineldo is a proper name (person's name, place, or entity) in Spanish.",
+        "Gerineldo refers to a specific person, location, or entity by its exact name."
+      ],
+      "explanation_en": "Gerineldo is a proper noun—a fixed name that does not change form. It is used as a complete identifier (e.g., in names, lists, stories, or geographic contexts). Unlike regular nouns, it does not undergo grammatical inflections (like plural, gender, or tense changes). For example, you might see 'Gerineldo' listed as a person's name, a town’s name, or an entity’s title. It is always treated as a single, fixed term without variation.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "crespi": {
+      "lemma": "crespi",
+      "category": "name",
+      "variations": [
+        {
+          "form": "crespi",
+          "notes": "Nombre propio, probablemente un apellido o nombre de lugar."
+        }
+      ],
+      "explanation_original": "Crespi es un nombre propio (apellido o topónimo) en español. No tiene significado gramatical propio; se refiere a una persona, lugar o entidad reconocida en contextos específicos. No es un verbo, adverbio, adjetivo, pronombre ni una forma no-palabra válida en español estándar.",
+      "translations_en": [
+        "Crespi is a proper name (surname or place name) in Spanish.",
+        "Crespi refers to a person, location, or recognized entity."
+      ],
+      "explanation_en": "Crespi is not a verb, adverb, adjective, pronoun, or non-word; it is a proper noun used as a personal name (e.g., surname) or place name. It does not have grammatical meaning in standard Spanish—it simply identifies a specific person, town, or location. In sentences, you would say 'Crespi lives here' or 'The town of Crespi is known for...' but never use it as a verb or descriptive word.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "podía": {
+      "lemma": "podar",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "podía",
+          "notes": "Conjugación en pretérito imperfecto del verbo 'podar' (irregular). Usado para indicar posibilidad o hábito pasado."
+        },
+        {
+          "form": "puede",
+          "notes": "Conjugación en presente de indicativo. Indica capacidad o probabilidad actual."
+        },
+        {
+          "form": "podría",
+          "notes": "Conjugación en pretérito imperfecto del verbo 'podr' (irregular). Usado para expresar posibilidad, obligación o duda pasada."
+        }
+      ],
+      "explanation_original": "El verbo 'podía' es la forma pretérita imperfecto de 'podar' (irregular) y también una forma alternativa del verbo 'poder' en el pretérito imperfecto. Indica posibilidad, hábito o acción pasada en el pasado. Por ejemplo: 'Podía comer' (Era posible que comiera). No es un adverbio, adjetivo ni sustantivo; es una forma verbal válida en español. No se trata de OCR ni error tipográfico.",
+      "translations_en": [
+        "could",
+        "was able to"
+      ],
+      "explanation_en": "The verb 'podía' is the imperfect tense form of 'podar' (to prune) and also an alternative form of 'poder' (to be able). It expresses past possibility, habit, or ability. For example: \"Podía comer\" means \"I could eat\" or \"It was possible that I ate.\" This is a verbal form, not an adverb, adjective, or noun. It describes a past action or condition.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "parecía": {
+      "lemma": "parecer",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "parecía",
+          "notes": "Conjugación en pretérito imperfecto de la primera persona del sujeto 'yo'."
+        },
+        {
+          "form": "parecías",
+          "notes": "Conjugación en pretérito imperfecto de la segunda persona del sujeto 'tú'."
+        },
+        {
+          "form": "parecerá",
+          "notes": "Conjugación en futuro simple de la primera persona del sujeto 'yo'."
+        }
+      ],
+      "explanation_original": "La palabra 'parecía' es una forma verbal en español que indica comparación o apariencia. Es la conjugación imperfecto de la verbo 'parecer', que significa 'parecer' (ser parecido). Se usa para expresar ideas como 'parecía lluvia' (parecía que llovía) o 'parecía interesante'. No es un sustantivo, adjetivo, pronombre ni nombre propio. Es una forma válida y común en oraciones narrativas o reflexivas.",
+      "translations_en": [
+        "it seemed",
+        "looked like"
+      ],
+      "explanation_en": "The verb 'parecía' (imperfect tense) means 'seemed' or 'looked like'. It describes how something appeared at a particular time in the past. For example, \"Parecía lluvia\" = \"It seemed like rain\". This form is used to express appearance, feeling, or perception without stating a fact directly. It's common in narratives or reflective sentences and shows subjective experience rather than objective truth.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "tierra": {
+      "lemma": "tierra",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "tierra",
+          "notes": "Forma base y más común; sin artículo o con artículo según contexto."
+        },
+        {
+          "form": "tierras",
+          "notes": "Plural form, usada en contextos específicos (ej.: tierras fértiles)."
+        }
+      ],
+      "explanation_original": "La palabra 'tierra' en español es un sustantivo que denota el planeta Tierra o la superficie terrestre. Se usa como sustantivo neutro, generalmente sin artículo (ej.: 'la tierra', 'el suelo'), y puede aparecer en contextos geográficos, ambientales o figurativos. No es un verbo, adverbio, adjetivo, pronombre ni nombre propio; tampoco es una palabra no existente ni resultado de OCR. Su uso está bien definido y no presenta casos especiales significativos.",
+      "translations_en": [
+        "earth",
+        "ground",
+        "soil"
+      ],
+      "explanation_en": "The word 'tierra' is a noun in Spanish that means the planet Earth or the surface of the Earth. It is used as a neutral noun, often without an article (e.g., 'la tierra', 'el suelo'), and can appear in geographical, environmental, or figurative contexts. It is not a verb, adverb, adjective, pronoun, or proper name. Its usage is well-defined and does not have significant special cases.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "pronto": {
+      "lemma": "pronto",
+      "category": "verb",
+      "variations": [
+        {
+          "form": "pronto",
+          "notes": "Forma base del verbo 'ser' en algunos contextos, pero más común como adverbio."
+        },
+        {
+          "form": "prontísimo",
+          "notes": "Variante ampliada que indica rapidez aún mayor."
+        },
+        {
+          "form": "pronto(s)",
+          "notes": "Uso en contextos informales o coloquiales para enfatizar el tiempo."
+        }
+      ],
+      "explanation_original": "El verbo 'pronto' (en español) significa 'rápido' como adverbio, expresando velocidad. También puede usarse como sustantivo en contextos informales (ej: 'el prontito'), pero su uso principal es como adverbio. No es un nombre propio ni una palabra no válida. En contextos formales, se prefiere 'rápido' o 'al pronto'. Variaciones como 'prontísimo' son aceptadas en español coloquial.",
+      "translations_en": [
+        "quickly",
+        "soon"
+      ],
+      "explanation_en": "In Spanish, 'pronto' is primarily an adverb meaning 'quickly' or 'soon'. It expresses speed and can be used to describe actions (e.g., 'I will go pronto'). In informal contexts, it may also function as a noun (e.g., 'el prontito' means 'the soon one'), but this is less common. For formal writing, prefer 'quickly' or 'soon'. Variations like 'prontísimo' are colloquial intensifiers for even greater speed.",
+      "flagged": false,
+      "flag_reports": []
+    },
+    "hijo": {
+      "lemma": "hijo",
+      "category": "noun",
+      "variations": [
+        {
+          "form": "hijos",
+          "notes": "Plural of 'hijo' (sons, children)."
+        },
+        {
+          "form": "hija",
+          "notes": "Feminine form; refers to a daughter."
+        }
+      ],
+      "explanation_original": "El sustantivo 'hijo' significa 'hijo' en español. Se refiere a un niño o persona que es hijo de otra(as). Puede usarse como sustantivo singular (el hijo) o plural (los hijos). No es un adverbio, verbo, pronombre, nombre propio, ni una palabra no válida. Las formas derivadas como 'hijos' y 'hija' son válidas y se usan según el género y número.",
+      "translations_en": [
+        "son",
+        "child"
+      ],
+      "explanation_en": "The word 'hijo' means 'son' or 'child' in Spanish. It refers to a boy or girl who is the child of someone else. It can be used as a singular noun (el hijo) or plural noun (los hijos). The derived forms 'hijos' and 'hija' are valid and follow gender and number rules: 'hijos' is masculine plural, referring to sons or children; 'hija' is feminine, referring specifically to a daughter.",
+      "flagged": false,
+      "flag_reports": []
+    }
+  }
+}

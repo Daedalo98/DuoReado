@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
+import re
 
 # =============================================================================
-# 1. DIRECTORY & FILE PATHS
+# DIRECTORY & FILE PATHS
 # =============================================================================
 BASE_DIR: Path = Path(__file__).resolve().parent
 DATA_DIR: Path = BASE_DIR / "data"
@@ -20,6 +21,83 @@ WORKSPACES_DIR: Path = DATA_DIR / "workspaces"   # Per-user isolated workspace r
 
 # Metadata key stored in JSON outputs so downstream tools know the source language.
 JSON_SOURCE_LANGUAGE_KEY: str = "source_language"
+
+# =============================================================================
+# SHARED PER-LANGUAGE DATA FOLDER HELPERS (e.g., data/spanish/)
+# =============================================================================
+
+def language_folder_name(lang: str) -> str:
+    """Convert a language code like 'es' into a clean folder name like 'spanish'."""
+    lc = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
+    label = str((LANGUAGE_CONFIGS.get(lc) or {}).get("label") or lc)
+    # Strip parenthetical native script, e.g., "Spanish (Español)" -> "spanish"
+    base_name = re.sub(r"\([^)]*\)", "", label).strip().lower()
+    slug = re.sub(r"[^a-z0-9]+", "_", base_name).strip("_")
+    return slug or lc
+
+
+def shared_language_data_dir(
+    lang: str,
+    data_dir: str | Path = DATA_DIR,
+    create: bool = False,
+) -> Path:
+    """Return `DATA_DIR / <language_folder>` (e.g., `data/spanish`)."""
+    folder = Path(data_dir) / language_folder_name(lang)
+    if create:
+        folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def shared_enriched_words_file(
+    lang: str,
+    data_dir: str | Path = DATA_DIR,
+    legacy_output_dir: str | Path = OUTPUT_DIR,
+    create_dir: bool = False,
+) -> Path:
+    """Resolve `data/<language>/enriched_words.json` (with fallback to `enriched_words_<lang>.json`
+    and legacy `OUTPUT_DIR` locations so existing files remain readable).
+    """
+    lc = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
+    lang_dir = shared_language_data_dir(lc, data_dir=data_dir, create=create_dir)
+
+    candidates = [
+        lang_dir / "enriched_words.json",
+        lang_dir / f"enriched_words_{lc}.json",
+        Path(legacy_output_dir) / lc / f"enriched_words_{lc}.json",
+        Path(legacy_output_dir) / f"enriched_words_{lc}.json",
+        Path(data_dir) / f"enriched_words_{lc}.json",
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path
+
+    # Default target path for new writes: data/<language>/enriched_words.json
+    return lang_dir / "enriched_words.json"
+
+
+def shared_granted_words_file(
+    lang: str,
+    data_dir: str | Path = DATA_DIR,
+    legacy_granted_dir: str | Path = STOP_WORDS_DIR,
+) -> Path | None:
+    """Locate `granted_<lang>.json` inside `data/<language>/` (with fallback to legacy folders)."""
+    lc = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
+    lang_dir = shared_language_data_dir(lc, data_dir=data_dir, create=False)
+    names = (f"granted_{lc}.json", f"{lc}_granted.json", "granted.json")
+
+    search_folders = [
+        lang_dir,
+        Path(legacy_granted_dir) / lc,
+        Path(legacy_granted_dir),
+    ]
+    for folder in search_folders:
+        if not folder.exists() or not folder.is_dir():
+            continue
+        for fname in names:
+            candidate = folder / fname
+            if candidate.is_file():
+                return candidate
+    return None
 
 # =============================================================================
 # 2. SERVER & PHONE/DESKTOP SETTINGS

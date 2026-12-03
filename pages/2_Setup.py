@@ -15,7 +15,13 @@ from config import (
     SETUP_BATCH_SIZE,
     SETUP_PERC_OLD_WORDS,
     USERS_DIR,
+    DATA_DIR,
+    language_folder_name, 
+    shared_language_data_dir, 
+    shared_enriched_words_file, 
+    shared_granted_words_file,
 )
+
 from loading_functions import normalize_word
 from training_functions import clear_active_enrichment, register_active_enrichment
 
@@ -78,6 +84,13 @@ ss.setdefault("enrich_thread", None)
 # ───────────────────────── helpers ─────────────────────────
 def _refresh_profile() -> dict:
     return load_user_profile(username, users_dir=USERS_DIR)
+
+
+def _shared_enriched_file(lang: str):
+    """Return path to `data/<language>/enriched_words.json`, creating its folder if needed."""
+    p = shared_enriched_words_file(lang, data_dir=DATA_DIR, legacy_output_dir=OUTPUT_DIR, create_dir=True)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
 
 
 def _candidate_words() -> dict[str, int]:
@@ -237,12 +250,12 @@ def _enrichment_status_fragment() -> None:
 
     # Always show the file's current on-disk size + mtime so saves are visible
     try:
-        f = enriched_words_file_path(ss.setup_lang, OUTPUT_DIR)
+        f = _shared_enriched_file(ss.setup_lang)
         if f.exists():
             import datetime as _dt
             mt = _dt.datetime.fromtimestamp(f.stat().st_mtime).strftime("%H:%M:%S")
             n = len(json.loads(f.read_text(encoding="utf-8")).get("words", {}))
-            st.caption(f"💾 On disk: {n} word(s) — saved at {mt}")
+            st.caption(f"💾 On disk (`{f.name}`): {n} word(s) — saved at {mt}")
     except Exception:
         pass
 

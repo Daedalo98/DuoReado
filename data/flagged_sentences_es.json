@@ -116,6 +116,26 @@
         "casa"
       ],
       "step_where_flagged": "gap"
+    },
+    {
+      "timestamp": "2026-12-03T19:18:01+00:00",
+      "username": "andrea",
+      "language": "es",
+      "sentence_with_gap": " _____ habia una mujer en soledad durante la tarde.",
+      "completed_sentence": "meme habia una mujer en soledad durante la tarde.",
+      "target_word": "meme",
+      "target_lemma": "meme",
+      "user_gap_choice": "fernanda",
+      "correct_gap_choice": "meme",
+      "translation_en": "During the afternoon, there was a woman in solitude.",
+      "user_translation_choice": "",
+      "context_words": [
+        "habia",
+        "mujer",
+        "soledad",
+        "tarde"
+      ],
+      "step_where_flagged": "gap"
     }
   ]
 }

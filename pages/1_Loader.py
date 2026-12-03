@@ -29,7 +29,13 @@ from config import (
     OLLAMA_BASE_URL,
     OLLAMA_TXT_SCAN_CONFIG,
     STOP_WORDS_DIR,
+    DATA_DIR,
+    language_folder_name, 
+    shared_language_data_dir, 
+    shared_enriched_words_file, 
+    shared_granted_words_file,
 )
+
 from loading_functions import (
     apply_chapter_split_and_save_txt,
     check_ollama_connection,
@@ -99,9 +105,10 @@ def _page_diag(segments: list[list[str]]) -> dict[str, Any]:
 
 
 def _find_granted(lang: str) -> Path | None:
-    user_path = USER_GRANTED_DIR / f"granted_{lang}.json"
-    if user_path.exists():
-        return user_path
+    """Find `granted_<lang>.json` in `data/<language>/` (with fallback to `STOP_WORDS_DIR`)."""
+    found = shared_granted_words_file(lang, data_dir=DATA_DIR, legacy_granted_dir=STOP_WORDS_DIR)
+    if found is not None:
+        return found
     return find_granted_json(lang, stop_words_dir=STOP_WORDS_DIR)
 
 
@@ -389,8 +396,10 @@ else:
         with st.expander("Upload a `granted_<lang>.json`"):
             gfile = st.file_uploader("Granted JSON", type=["json"], key="granted_upload")
             if gfile is not None and st.button("Save granted file"):
-                (USER_GRANTED_DIR / gfile.name).write_bytes(gfile.getvalue())
-                st.success(f"Saved to `{USER_GRANTED_DIR / gfile.name}`")
+                target_dir = shared_language_data_dir(lang_code, data_dir=DATA_DIR, create=True)
+                out_file = target_dir / gfile.name
+                out_file.write_bytes(gfile.getvalue())
+                st.success(f"Saved to `{out_file}`")
                 st.rerun()
 
     chap_names = list(ss.chapter_lines.keys())
@@ -509,7 +518,13 @@ st.caption(
 )
 
 # Discover any enriched_words_<lang>.json in this user's workspace
-enriched_files = sorted(OUTPUT_DIR.glob("enriched_words_*.json"))
+
+# Discover shared enriched word files per language
+enriched_files: list[Path] = []
+for code in LANGUAGE_CONFIGS.keys():
+    ef = shared_enriched_words_file(code, data_dir=DATA_DIR, legacy_output_dir=OUTPUT_DIR, create_dir=False)
+    if ef.exists() and ef not in enriched_files:
+        enriched_files.append(ef)
 
 with st.container(border=True):
     if not enriched_files:
