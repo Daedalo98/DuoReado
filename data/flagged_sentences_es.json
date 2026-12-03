@@ -1,0 +1,121 @@
+{
+  "language": "es",
+  "flagged_sentences": [
+    {
+      "timestamp": "2026-12-03T15:15:55+00:00",
+      "username": "andrea",
+      "language": "es",
+      "sentence_with_gap": "El hombre estaba en el cuarto antes de la noche ___",
+      "completed_sentence": "El hombre estaba en el cuarto antes de la noche noche",
+      "target_word": "noche",
+      "target_lemma": "noche",
+      "user_gap_choice": "vio",
+      "correct_gap_choice": "noche",
+      "translation_en": "The man was in the room before the night",
+      "user_translation_choice": "",
+      "context_words": [
+        "hombre",
+        "estaba",
+        "cuarto",
+        "antes"
+      ],
+      "step_where_flagged": "gap"
+    },
+    {
+      "timestamp": "2026-12-03T15:17:54+00:00",
+      "username": "andrea",
+      "language": "es",
+      "sentence_with_gap": "El hombre estaba en el cuarto antes de la noche ___",
+      "completed_sentence": "El hombre estaba en el cuarto antes de la noche noche",
+      "target_word": "noche",
+      "target_lemma": "noche",
+      "user_gap_choice": "noche",
+      "correct_gap_choice": "noche",
+      "translation_en": "The man was in the room before the night",
+      "user_translation_choice": "",
+      "context_words": [
+        "hombre",
+        "estaba",
+        "cuarto",
+        "antes"
+      ],
+      "step_where_flagged": "gap"
+    },
+    {
+      "timestamp": "2026-12-03T15:29:39+00:00",
+      "username": "andrea",
+      "language": "es",
+      "sentence_with_gap": "El hombre estaba en el cuarto antes de la noche ___",
+      "completed_sentence": "El hombre estaba en el cuarto antes de la noche noche",
+      "target_word": "noche",
+      "target_lemma": "noche",
+      "user_gap_choice": "noche",
+      "correct_gap_choice": "noche",
+      "translation_en": "The man was in the room before the night",
+      "user_translation_choice": "The man was in the room before the night",
+      "context_words": [
+        "hombre",
+        "estaba",
+        "cuarto",
+        "antes"
+      ],
+      "step_where_flagged": "translate"
+    },
+    {
+      "timestamp": "2026-12-03T15:30:09+00:00",
+      "username": "andrea",
+      "language": "es",
+      "sentence_with_gap": "El hombre ___ casa cada día después de la guerra.",
+      "completed_sentence": "El hombre ver casa cada día después de la guerra.",
+      "target_word": "vez",
+      "target_lemma": "ver",
+      "user_gap_choice": "fue",
+      "correct_gap_choice": "ver",
+      "translation_en": "The man sees a house every day after the war.",
+      "user_translation_choice": "The man sees a house every day after the war.",
+      "context_words": [
+        "hombre",
+        "casa",
+        "día",
+        "después",
+        "guerra"
+      ],
+      "step_where_flagged": "translate"
+    },
+    {
+      "timestamp": "2026-12-03T15:30:55+00:00",
+      "username": "andrea",
+      "language": "es",
+      "sentence_with_gap": "El día ___ casa",
+      "completed_sentence": "El día días casa",
+      "target_word": "días",
+      "target_lemma": "día",
+      "user_gap_choice": "tuvo",
+      "correct_gap_choice": "días",
+      "translation_en": "The day days home",
+      "user_translation_choice": "",
+      "context_words": [
+        "día",
+        "casa"
+      ],
+      "step_where_flagged": "gap"
+    },
+    {
+      "timestamp": "2026-12-03T15:31:23+00:00",
+      "username": "andrea",
+      "language": "es",
+      "sentence_with_gap": "El hombre ___ casa",
+      "completed_sentence": "El hombre hombre casa",
+      "target_word": "hombre",
+      "target_lemma": "hombre",
+      "user_gap_choice": "tenía",
+      "correct_gap_choice": "hombre",
+      "translation_en": "The man lives in the house.",
+      "user_translation_choice": "",
+      "context_words": [
+        "casa"
+      ],
+      "step_where_flagged": "gap"
+    }
+  ]
+}

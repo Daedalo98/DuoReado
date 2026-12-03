@@ -21,6 +21,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
+import os
+import tempfile
 
 from config import (
     DEFAULT_SOURCE_LANGUAGE,
@@ -32,7 +34,7 @@ from config import (
     OUTPUT_DIR,
     SETUP_BATCH_SIZE,
     SETUP_PERC_OLD_WORDS,
-    SETUP_WORD_CATEGORIES,
+    WORD_CATEGORIES,
     USERS_DIR,
 )
 from loading_functions import normalize_word
@@ -49,7 +51,7 @@ def normalize_setup_category(raw_category: Any) -> str:
     s = re.sub(r"[\s\-]+", "_", str(raw_category or "").strip().lower())
     s = re.sub(r"_+", "_", s).strip("_")
 
-    if s in SETUP_WORD_CATEGORIES:
+    if s in WORD_CATEGORIES:
         return s
 
     alias_map: dict[str, str] = {
@@ -157,7 +159,13 @@ def load_user_profile(username: str, users_dir: str | Path = USERS_DIR) -> dict[
 
 
 def save_user_profile(profile: dict[str, Any], users_dir: str | Path = USERS_DIR) -> Path:
-    """Persist `user_<username>.json` atomically-cleanly."""
+    """Persist `user_<username>.json` atomically under a per-user lock.
+
+    Uses `_atomic_write_json` (temp in same dir → fsync → os.replace) so a
+    process kill or power loss can never leave the file truncated. Concurrent
+    Setup-game and Step-3-practice writes serialise on `_user_lock`, so neither
+    stream clobbers the other.
+    """
     uname = sanitize_username(str(profile.get("username") or ""))
     if not uname:
         raise ValueError("Profile missing valid username.")
@@ -166,7 +174,8 @@ def save_user_profile(profile: dict[str, Any], users_dir: str | Path = USERS_DIR
     path = folder / f"user_{uname}.json"
     profile["username"] = uname
     profile.setdefault("languages", {})
-    path.write_text(json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8")
+    with _user_lock(uname):
+        _atomic_write_json(profile, path)
     return path
 
 
@@ -246,12 +255,19 @@ def record_user_match_result(
     lemma: str,
     is_correct: bool,
     users_dir: str | Path = USERS_DIR,
+    *,
+    first_encounter_seen: int = 5,
 ) -> tuple[dict[str, int], Path]:
-    """Update user vocabulary stats using the initial seen=5 rule and save immediately.
+    """Update user vocabulary stats using the seen=5 rule (default) and save immediately.
 
-    - First encounter (seen == 0): sets seen = 5, and correct = 1 (if right) or 0 (if wrong).
-    - Subsequent encounters (seen > 0): increments seen by +1, and correct by +1 if right (+0 if wrong).
+    - First encounter (seen == 0): sets seen = `first_encounter_seen` (default 5),
+      and correct = 1 (if right) or 0 (if wrong).
+    - Subsequent encounters (seen > 0): seen += 1, correct += 1 if right.
+
+    Step 3 practice passes `first_encounter_seen=1` so each practice sentence
+    contributes a clean (+1 seen) baseline.
     """
+
     lang_code = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
     norm_w = normalize_word(word) or str(word).strip().lower()
     norm_lemma = normalize_word(lemma) or norm_w
@@ -274,7 +290,7 @@ def record_user_match_result(
     prev_correct = int((existing_stats or {}).get("correct") or 0)
 
     if prev_seen <= 0:
-        new_seen = 5
+        new_seen = int(first_encounter_seen)
         new_correct = 1 if is_correct else 0
     else:
         new_seen = prev_seen + 1
@@ -288,58 +304,111 @@ def record_user_match_result(
 
 # =============================================================================
 # 3. SHARED LEXICAL & FLAGGED WORDS STORE (OUTPUT_DIR / enriched_words_<lang>.json)
+#    - Per-language RLock serialises read/modify/write sequences
+#    - Every write is atomic (temp → fsync → os.replace) — file is never partial
+#    - upsert/flag re-read from disk under lock, so concurrent writes don't clobber
 # =============================================================================
 
-def enriched_words_file_path(
-    lang: str,
-    output_dir: str | Path = OUTPUT_DIR,
-) -> Path:
-    """Return path to `enriched_words_<lang>.json`."""
+_ENRICHED_LOCKS: dict[str, threading.RLock] = {}
+_ENRICHED_LOCKS_GUARD = threading.Lock()
+
+def _enriched_lock(lang_code: str) -> threading.RLock:
+    with _ENRICHED_LOCKS_GUARD:
+        if lang_code not in _ENRICHED_LOCKS:
+            _ENRICHED_LOCKS[lang_code] = threading.RLock()
+        return _ENRICHED_LOCKS[lang_code]
+
+
+# ---------------------------------------------------------------------------
+# Per-user write locks — parallel to the per-language enriched-file locks.
+# Any function that mutates `user_<username>.json` (Setup game, Step 3
+# practice, mistake archive) serialises here so concurrent saves cannot
+# interleave and clobber each other.
+# ---------------------------------------------------------------------------
+_USER_LOCKS: dict[str, threading.RLock] = {}
+_USER_LOCKS_GUARD = threading.Lock()
+
+
+def _user_lock(username: str) -> threading.RLock:
+    key = sanitize_username(username)
+    with _USER_LOCKS_GUARD:
+        if key not in _USER_LOCKS:
+            _USER_LOCKS[key] = threading.RLock()
+        return _USER_LOCKS[key]
+
+
+def _atomic_write_json(data: dict[str, Any], path: Path) -> None:
+    """Write JSON atomically: temp in same dir → fsync → os.replace().
+
+    The file at `path` is always either the old or the new content — never
+    truncated or half-written. Safe under process kill / power loss.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(
+        dir=str(path.parent), prefix=f".{path.name}.", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+
+def _read_enriched_file(lang_code: str, output_dir: str | Path) -> dict[str, Any]:
+    """Read enriched file. If corrupt, rename to `.corrupt.<ts>.json` and start fresh."""
+    path = Path(output_dir) / f"enriched_words_{lang_code}.json"
+    if not path.exists():
+        return {"source_language": lang_code, "words": {}}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("Top-level is not a dict")
+        data.setdefault("source_language", lang_code)
+        if not isinstance(data.get("words"), dict):
+            data["words"] = {}
+        return data
+    except Exception:
+        try:
+            backup = path.with_name(
+                f"{path.stem}.corrupt.{int(time.time())}{path.suffix}"
+            )
+            path.rename(backup)
+        except Exception:
+            pass
+        return {"source_language": lang_code, "words": {}}
+
+
+def enriched_words_file_path(lang: str, output_dir: str | Path = OUTPUT_DIR) -> Path:
     lang_code = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
     return Path(output_dir) / f"enriched_words_{lang_code}.json"
 
 
-def load_enriched_words(
-    lang: str,
-    output_dir: str | Path = OUTPUT_DIR,
-) -> dict[str, Any]:
-    """Load `enriched_words_<lang>.json`, initializing default structure if absent."""
+def load_enriched_words(lang: str, output_dir: str | Path = OUTPUT_DIR) -> dict[str, Any]:
     lang_code = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
-    path = enriched_words_file_path(lang_code, output_dir=output_dir)
-    if path.exists():
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                data.setdefault("source_language", lang_code)
-                if not isinstance(data.get("words"), dict):
-                    data["words"] = {}
-                return data
-        except Exception:
-            pass
-    return {
-        "source_language": lang_code,
-        "words": {},
-    }
+    with _enriched_lock(lang_code):
+        return _read_enriched_file(lang_code, output_dir)
 
 
 def save_enriched_words(
-    store: dict[str, Any],
-    lang: str,
-    output_dir: str | Path = OUTPUT_DIR,
+    store: dict[str, Any], lang: str, output_dir: str | Path = OUTPUT_DIR
 ) -> Path:
-    """Save `enriched_words_<lang>.json` to `output_dir`."""
     lang_code = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
-    folder = Path(output_dir)
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"enriched_words_{lang_code}.json"
     store["source_language"] = lang_code
     store.setdefault("words", {})
-    path.write_text(json.dumps(store, ensure_ascii=False, indent=2), encoding="utf-8")
+    path = Path(output_dir) / f"enriched_words_{lang_code}.json"
+    with _enriched_lock(lang_code):
+        _atomic_write_json(store, path)
     return path
 
 
 def _normalize_variations(raw_variations: Any) -> list[dict[str, str]]:
-    """Normalize variations list into `[{\"form\": ..., \"notes\": ...}]`."""
     out: list[dict[str, str]] = []
     if isinstance(raw_variations, list):
         for item in raw_variations:
@@ -354,7 +423,6 @@ def _normalize_variations(raw_variations: Any) -> list[dict[str, str]]:
 
 
 def _normalize_translations_en(raw_translations: Any, fallback_word: str) -> list[str]:
-    """Normalize English translations into a non-empty list of concise strings."""
     result: list[str] = []
     if isinstance(raw_translations, list):
         for t in raw_translations:
@@ -378,45 +446,59 @@ def upsert_enriched_word_entry(
     lang: str,
     output_dir: str | Path = OUTPUT_DIR,
 ) -> tuple[dict[str, Any], Path]:
-    """Insert or update a word record in `enriched_words_<lang>.json` and save incrementally."""
+    """Insert/update one word on disk atomically, under lock.
+
+    Re-reads the file from disk first so concurrent flag operations or other
+    writes are preserved. Syncs the caller's `store` in-place on success.
+    """
+    lang_code = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
     norm_w = normalize_word(word) or str(word).strip().lower()
-    words_map = store.setdefault("words", {})
-    existing = words_map.get(norm_w) if isinstance(words_map.get(norm_w), dict) else {}
+    path = Path(output_dir) / f"enriched_words_{lang_code}.json"
 
-    merged: dict[str, Any] = {
-        "lemma": normalize_word(entry_fields.get("lemma") or existing.get("lemma") or norm_w) or norm_w,
-        "category": normalize_setup_category(
-            entry_fields.get("category") or existing.get("category") or "noun"
-        ),
-        "variations": (
-            _normalize_variations(entry_fields["variations"])
-            if "variations" in entry_fields
-            else _normalize_variations(existing.get("variations"))
-        ),
-        "explanation_original": str(
-            entry_fields.get("explanation_original")
-            if entry_fields.get("explanation_original") is not None
-            else existing.get("explanation_original") or ""
-        ).strip(),
-        "translations_en": (
-            _normalize_translations_en(entry_fields["translations_en"], norm_w)
-            if "translations_en" in entry_fields
-            else _normalize_translations_en(existing.get("translations_en"), norm_w)
-        ),
-        "explanation_en": str(
-            entry_fields.get("explanation_en")
-            if entry_fields.get("explanation_en") is not None
-            else existing.get("explanation_en") or ""
-        ).strip(),
-        "flagged": bool(entry_fields.get("flagged", existing.get("flagged", False))),
-        "flag_reports": list(existing.get("flag_reports") or []),
-    }
-    if isinstance(entry_fields.get("flag_reports"), list):
-        merged["flag_reports"] = list(entry_fields["flag_reports"])
+    with _enriched_lock(lang_code):
+        disk_store = _read_enriched_file(lang_code, output_dir)
+        words_map = disk_store.setdefault("words", {})
+        existing = words_map.get(norm_w) if isinstance(words_map.get(norm_w), dict) else {}
 
-    words_map[norm_w] = merged
-    saved_path = save_enriched_words(store, lang=lang, output_dir=output_dir)
-    return merged, saved_path
+        merged: dict[str, Any] = {
+            "lemma": normalize_word(entry_fields.get("lemma") or existing.get("lemma") or norm_w) or norm_w,
+            "category": normalize_setup_category(
+                entry_fields.get("category") or existing.get("category") or "noun"
+            ),
+            "variations": (
+                _normalize_variations(entry_fields["variations"])
+                if "variations" in entry_fields
+                else _normalize_variations(existing.get("variations"))
+            ),
+            "explanation_original": str(
+                entry_fields.get("explanation_original")
+                if entry_fields.get("explanation_original") is not None
+                else existing.get("explanation_original") or ""
+            ).strip(),
+            "translations_en": (
+                _normalize_translations_en(entry_fields["translations_en"], norm_w)
+                if "translations_en" in entry_fields
+                else _normalize_translations_en(existing.get("translations_en"), norm_w)
+            ),
+            "explanation_en": str(
+                entry_fields.get("explanation_en")
+                if entry_fields.get("explanation_en") is not None
+                else existing.get("explanation_en") or ""
+            ).strip(),
+            "flagged": bool(entry_fields.get("flagged", existing.get("flagged", False))),
+            "flag_reports": list(existing.get("flag_reports") or []),
+        }
+        if isinstance(entry_fields.get("flag_reports"), list):
+            merged["flag_reports"] = list(entry_fields["flag_reports"])
+
+        words_map[norm_w] = merged
+        _atomic_write_json(disk_store, path)
+
+        # Sync the caller's in-memory store so it reflects disk truth
+        store.clear()
+        store.update(disk_store)
+
+    return merged, path
 
 
 def flag_word_in_enriched_store(
@@ -428,33 +510,95 @@ def flag_word_in_enriched_store(
     note: str = "",
     output_dir: str | Path = OUTPUT_DIR,
 ) -> tuple[dict[str, Any], Path]:
-    """Mark a word as flagged in `enriched_words_<lang>.json` and append an operator report."""
+    """Flag a word on disk atomically, under lock. Preserves concurrent enrichment."""
+    lang_code = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
     norm_w = normalize_word(word) or str(word).strip().lower()
-    words_map = store.setdefault("words", {})
-    existing = dict(words_map.get(norm_w) or {})
+    path = Path(output_dir) / f"enriched_words_{lang_code}.json"
 
-    reports = list(existing.get("flag_reports") or [])
-    reports.append(
-        {
+    with _enriched_lock(lang_code):
+        disk_store = _read_enriched_file(lang_code, output_dir)
+        words_map = disk_store.setdefault("words", {})
+        existing = dict(words_map.get(norm_w) or {})
+
+        reports = list(existing.get("flag_reports") or [])
+        reports.append({
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "reported_by": reported_by or "anonymous",
             "chapter": chapter,
-            "note": note or "Flagged via Report Previous Word button in radial trainer.",
-        }
-    )
+            "note": note or "Flagged via Report button in the matching game.",
+        })
 
-    existing.setdefault("lemma", norm_w)
-    existing.setdefault("category", "noun")
-    existing.setdefault("variations", [])
-    existing.setdefault("explanation_original", "")
-    existing.setdefault("translations_en", [f"[{norm_w}]"])
-    existing.setdefault("explanation_en", "")
-    existing["flagged"] = True
-    existing["flag_reports"] = reports
+        existing.setdefault("lemma", norm_w)
+        existing.setdefault("category", "noun")
+        existing.setdefault("variations", [])
+        existing.setdefault("explanation_original", "")
+        existing.setdefault("translations_en", [f"[{norm_w}]"])
+        existing.setdefault("explanation_en", "")
+        existing["flagged"] = True
+        existing["flag_reports"] = reports
 
-    words_map[norm_w] = existing
-    saved_path = save_enriched_words(store, lang=lang, output_dir=output_dir)
-    return existing, saved_path
+        words_map[norm_w] = existing
+        _atomic_write_json(disk_store, path)
+
+        store.clear()
+        store.update(disk_store)
+
+    return existing, path
+
+
+# =============================================================================
+# 3b. FLAGGED WORDS & MANUAL CORRECTIONS (fine-tuning data)
+# =============================================================================
+
+def replace_enriched_word_entry(
+    word: str,
+    entry: dict[str, Any],
+    lang: str,
+    output_dir: str | Path = OUTPUT_DIR,
+) -> Path:
+    """Atomically replace one word's entry in enriched_words_<lang>.json."""
+    lang_code = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
+    norm_w = normalize_word(word) or str(word).strip().lower()
+    path = Path(output_dir) / f"enriched_words_{lang_code}.json"
+    with _enriched_lock(lang_code):
+        disk_store = _read_enriched_file(lang_code, output_dir)
+        disk_store.setdefault("words", {})[norm_w] = entry
+        _atomic_write_json(disk_store, path)
+    return path
+
+
+def list_flagged_words(
+    lang: str,
+    output_dir: str | Path = OUTPUT_DIR,
+) -> dict[str, dict[str, Any]]:
+    """Return `{word: entry}` for all entries whose `flagged` flag is true."""
+    store = load_enriched_words(lang, output_dir=output_dir)
+    return {
+        w: e
+        for w, e in (store.get("words") or {}).items()
+        if isinstance(e, dict) and e.get("flagged")
+    }
+
+
+def append_manual_correction(
+    correction: dict[str, Any],
+    output_dir: str | Path = OUTPUT_DIR,
+) -> Path:
+    """Append one correction record to manual_corrections.json atomically."""
+    path = Path(output_dir) / "manual_corrections.json"
+    # Use a dedicated lock name so corrections never interleave with enrichment writes
+    with _enriched_lock("__corrections__"):
+        data: dict[str, Any] = {"corrections": []}
+        if path.exists():
+            try:
+                raw = json.loads(path.read_text(encoding="utf-8"))
+                if isinstance(raw, dict) and isinstance(raw.get("corrections"), list):
+                    data = raw
+            except Exception:
+                pass
+        data["corrections"].append(correction)
+        _atomic_write_json(data, path)
+    return path
 
 
 # =============================================================================
@@ -548,7 +692,6 @@ def _call_ollama_json(
         "model": model,
         "prompt": prompt,
         "stream": False,
-        "format": "json",
         "options": options,
     }
     if system_prompt:
@@ -556,11 +699,9 @@ def _call_ollama_json(
     if "think" in step_config:
         payload["think"] = bool(step_config["think"])
 
+    body = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
+        url, data=body, headers={"Content-Type": "application/json"}, method="POST"
     )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -568,303 +709,227 @@ def _call_ollama_json(
     except urllib.error.URLError as exc:
         raise ConnectionError(f"Ollama request failed ({base_url}): {exc}") from exc
 
-    raw_response = str(wrapper.get("response") or "").strip()
-    return _extract_json_object(raw_response)
+    return _extract_json_object(str(wrapper.get("response") or ""))
 
 
-def enrich_word_two_stage(
+# =============================================================================
+# 6. BATCH & RADIAL HELPERS (previously truncated)
+# =============================================================================
+
+def clamp_batch_size(value: Any) -> int:
+    try:
+        v = int(value)
+    except (TypeError, ValueError):
+        v = SETUP_BATCH_SIZE
+    return max(MIN_BATCH_SIZE, min(v, 100))
+
+
+def clamp_perc_old_words(value: Any) -> float:
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        v = SETUP_PERC_OLD_WORDS
+    return max(0.0, min(v, 100.0))
+
+
+def _build_training_item(
     word: str,
-    lang: str,
-    stage1_config: dict[str, Any] | None = None,
-    stage2_config: dict[str, Any] | None = None,
-    base_url: str = OLLAMA_BASE_URL,
+    freq: int,
+    enriched_map: dict[str, Any],
+    is_old: bool,
+    mastery: float,
 ) -> dict[str, Any]:
-    """Run Stage 1 (original language analysis) followed by Stage 2 (English translations & explanation)."""
-    lang_code = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
-    lang_label = LANGUAGE_CONFIGS.get(lang_code, {}).get("label", lang_code)
-    norm_w = normalize_word(word) or str(word).strip().lower()
-
-    s1_cfg = {**OLLAMA_STAGE1_ORIGINAL_CONFIG, **(stage1_config or {})}
-    if stage1_config and stage1_config.get("options"):
-        s1_cfg["options"] = {**OLLAMA_STAGE1_ORIGINAL_CONFIG["options"], **stage1_config["options"]}
-
-    s2_cfg = {**OLLAMA_STAGE2_ENGLISH_CONFIG, **(stage2_config or {})}
-    if stage2_config and stage2_config.get("options"):
-        s2_cfg["options"] = {**OLLAMA_STAGE2_ENGLISH_CONFIG["options"], **stage2_config["options"]}
-
-    categories_str = ", ".join(SETUP_WORD_CATEGORIES)
-    stage1_prompt = f"""Analyze the word "{norm_w}" in {lang_label} ({lang_code}).
-Write your explanation and notes strictly in {lang_label}.
-
-Return ONLY a JSON object with these exact keys:
-- "category": one of [{categories_str}]
-- "lemma": base/dictionary lemma in {lang_label}
-- "variations": list of objects {{"form": "...", "notes": "..."}} showing inflections/variants and usage notes
-- "explanation_original": clear explanation in {lang_label} covering core meaning, grammatical usage, and any edge-case uses or non-word/OCR notes.
-
-JSON:"""
-
-    s1_data = _call_ollama_json(stage1_prompt, step_config=s1_cfg, base_url=base_url)
-    category = normalize_setup_category(s1_data.get("category"))
-    lemma = normalize_word(str(s1_data.get("lemma") or norm_w)) or norm_w
-    variations = _normalize_variations(s1_data.get("variations"))
-    explanation_original = str(s1_data.get("explanation_original") or "").strip()
-
-    stage2_prompt = f"""Given the source word "{norm_w}" in {lang_label} ({lang_code}) and its linguistic analysis:
-- Lemma: {lemma}
-- Category: {category}
-- Variations: {json.dumps(variations, ensure_ascii=False)}
-- Original explanation: {explanation_original}
-
-Provide concise English translation options (suitable for matching choices) and a clear English learner explanation.
-Return ONLY a JSON object with these exact keys:
-- "translations_en": list of 1 to 5 concise English translation strings
-- "explanation_en": clear explanation in English of meaning, nuance, and usage
-
-JSON:"""
-
-    s2_data = _call_ollama_json(stage2_prompt, step_config=s2_cfg, base_url=base_url)
-    translations_en = _normalize_translations_en(s2_data.get("translations_en"), norm_w)
-    explanation_en = str(s2_data.get("explanation_en") or "").strip()
-
+    nw = normalize_word(word)
+    entry = enriched_map.get(nw) or {}
+    translations = entry.get("translations_en") or [f"[{nw}]"]
+    primary = str(translations[0]) if translations else f"[{nw}]"
     return {
-        "lemma": lemma,
-        "category": category,
-        "variations": variations,
-        "explanation_original": explanation_original,
-        "translations_en": translations_en,
-        "explanation_en": explanation_en,
-        "flagged": False,
-        "flag_reports": [],
+        "word": word,
+        "lemma": entry.get("lemma") or nw,
+        "category": normalize_setup_category(entry.get("category") or "noun"),
+        "translations_en": [str(t) for t in translations],
+        "primary_translation": primary,
+        "explanation_en": str(entry.get("explanation_en") or ""),
+        "explanation_original": str(entry.get("explanation_original") or ""),
+        "frequency": int(freq),
+        "is_old": bool(is_old),
+        "mastery": float(mastery),
+        "flagged": bool(entry.get("flagged", False)),
     }
 
 
-def enrich_words_incrementally(
-    words_with_freq: list[tuple[str, int]],
-    lang: str,
-    output_dir: str | Path = OUTPUT_DIR,
-    stage1_config: dict[str, Any] | None = None,
-    stage2_config: dict[str, Any] | None = None,
-    base_url: str = OLLAMA_BASE_URL,
-    stop_event: threading.Event | None = None,
-    progress_callback: Callable[[dict[str, Any]], None] | None = None,
-) -> tuple[dict[str, Any], int, bool]:
-    """Enrich unenriched words sorted by descending frequency, saving after EVERY word."""
-    store = load_enriched_words(lang, output_dir=output_dir)
-    existing_words: dict[str, Any] = store.setdefault("words", {})
-
-    # Prioritize highest frequency first; skip words already enriched
-    sorted_candidates = sorted(words_with_freq, key=lambda pair: (-int(pair[1]), pair[0]))
-    pending: list[tuple[str, int]] = []
-    seen_norm: set[str] = set()
-    for w, freq in sorted_candidates:
-        nw = normalize_word(w)
-        if not nw or nw in seen_norm:
-            continue
-        seen_norm.add(nw)
-        if nw not in existing_words:
-            pending.append((nw, int(freq)))
-
-    total = len(pending)
-    enriched_count = 0
-    stopped = False
-    t0 = time.perf_counter()
-
-    for idx, (word, freq) in enumerate(pending, start=1):
-        if stop_event is not None and stop_event.is_set():
-            stopped = True
-            break
-
-        entry = enrich_word_two_stage(
-            word=word,
-            lang=lang,
-            stage1_config=stage1_config,
-            stage2_config=stage2_config,
-            base_url=base_url,
-        )
-        _, saved_path = upsert_enriched_word_entry(
-            store=store,
-            word=word,
-            entry_fields=entry,
-            lang=lang,
-            output_dir=output_dir,
-        )
-        enriched_count += 1
-
-        if progress_callback is not None:
-            elapsed = max(time.perf_counter() - t0, 1e-6)
-            speed = enriched_count / elapsed
-            eta = ((total - enriched_count) / speed) if speed > 0 else None
-            progress_callback(
-                {
-                    "word": word,
-                    "freq": freq,
-                    "done": enriched_count,
-                    "total": max(total, 1),
-                    "speed": speed,
-                    "eta": eta,
-                    "saved_file": saved_path.name,
-                    "stopped": False,
-                }
-            )
-
-    return store, enriched_count, stopped
-
-
-# =============================================================================
-# 6. BATCH CONSTRUCTION & RADIAL MATCHING GAME HELPERS
-# =============================================================================
-
-def clamp_batch_size(batch_size: int | float) -> int:
-    """Validate and clamp batch size to at least MIN_BATCH_SIZE (8)."""
-    try:
-        val = int(round(float(batch_size)))
-    except (TypeError, ValueError):
-        val = SETUP_BATCH_SIZE
-    return max(MIN_BATCH_SIZE, val)
-
-
-def clamp_perc_old_words(perc_old_words: int | float) -> float:
-    """Clamp percentage of old words into [0.0, 100.0]."""
-    try:
-        val = float(perc_old_words)
-    except (TypeError, ValueError):
-        val = SETUP_PERC_OLD_WORDS
-    return max(0.0, min(100.0, val))
-
-
 def build_training_batch(
-    candidate_words: dict[str, int],
+    candidates: dict[str, int],
     user_profile: dict[str, Any] | None,
-    enriched_store: dict[str, Any] | None,
+    enriched_store: dict[str, Any],
     lang: str,
-    batch_size: int = SETUP_BATCH_SIZE,
-    perc_old_words: float = SETUP_PERC_OLD_WORDS,
+    batch_size: int,
+    perc_old_words: float,
 ) -> list[dict[str, Any]]:
-    """Build a batch of >= 8 words mixing poorly-known old words and high-frequency new words."""
-    target_size = clamp_batch_size(batch_size)
-    old_pct = clamp_perc_old_words(perc_old_words)
-    enriched_words = (enriched_store or {}).get("words") or {}
+    """Build a mixed batch: `perc_old_words`% old (seen, low mastery first) + new (freq first)."""
+    import random
 
-    old_items: list[tuple[float, int, str]] = []  # (mastery_ratio, -freq, word)
-    new_items: list[tuple[int, str]] = []          # (-freq, word)
+    size = clamp_batch_size(batch_size)
+    perc = clamp_perc_old_words(perc_old_words) / 100.0
+    enriched_map = enriched_store.get("words") or {}
 
-    for raw_w, raw_freq in candidate_words.items():
-        nw = normalize_word(raw_w)
-        if not nw:
-            continue
-        freq = max(1, int(raw_freq or 1))
-        stats = (
-            get_user_word_stats(user_profile, lang=lang, word=nw)
-            if user_profile is not None
-            else None
-        )
+    old: list[tuple[str, int, float]] = []
+    new: list[tuple[str, int]] = []
+    for w, freq in candidates.items():
+        stats = get_user_word_stats(user_profile, lang=lang, word=w) if user_profile else None
         if stats and stats["seen"] > 0:
-            ratio = max(0.0, min(1.0, stats["correct"] / stats["seen"]))
-            old_items.append((ratio, -freq, nw))
+            ratio = stats["correct"] / max(stats["seen"], 1)
+            old.append((w, int(freq), ratio))
         else:
-            new_items.append((-freq, nw))
+            new.append((w, int(freq)))
 
-    # Old words ranked lowest mastery first, then highest frequency
-    old_items.sort(key=lambda t: (t[0], t[1], t[2]))
-    # New words ranked highest frequency first
-    new_items.sort(key=lambda t: (t[0], t[1]))
+    old.sort(key=lambda t: (t[2], -t[1]))     # low mastery first
+    new.sort(key=lambda t: -t[1])              # high freq first
 
-    desired_old = int(round(target_size * (old_pct / 100.0)))
-    desired_old = min(desired_old, len(old_items), target_size)
+    want_old = min(int(round(size * perc)), len(old))
+    want_new = min(size - want_old, len(new))
+    # Backfill from whichever pool has extra
+    if want_old + want_new < size:
+        want_old = min(len(old), want_old + (size - want_old - want_new))
+        want_new = min(len(new), size - want_old)
 
-    selected_words: list[str] = []
-    for _, _, w in old_items[:desired_old]:
-        if w not in selected_words:
-            selected_words.append(w)
-
-    for _, w in new_items:
-        if len(selected_words) >= target_size:
-            break
-        if w not in selected_words:
-            selected_words.append(w)
-
-    # Backfill from remaining old words if new words ran short
-    if len(selected_words) < target_size:
-        for _, _, w in old_items[desired_old:]:
-            if len(selected_words) >= target_size:
-                break
-            if w not in selected_words:
-                selected_words.append(w)
-
-    batch: list[dict[str, Any]] = []
-    for w in selected_words:
-        info = enriched_words.get(w) if isinstance(enriched_words.get(w), dict) else {}
-        translations = _normalize_translations_en(info.get("translations_en"), w)
-        batch.append(
-            {
-                "word": w,
-                "freq": int(candidate_words.get(w) or 1),
-                "lemma": normalize_word(info.get("lemma") or w) or w,
-                "category": normalize_setup_category(info.get("category") or "noun"),
-                "primary_translation": translations[0],
-                "translations_en": translations,
-                "explanation_en": str(info.get("explanation_en") or ""),
-                "explanation_original": str(info.get("explanation_original") or ""),
-                "flagged": bool(info.get("flagged", False)),
-            }
-        )
-
-    return batch
+    items = [_build_training_item(w, f, enriched_map, True, m) for w, f, m in old[:want_old]]
+    items += [_build_training_item(w, f, enriched_map, False, 0.0) for w, f in new[:want_new]]
+    random.shuffle(items)
+    return items
 
 
 def build_radial_options(
     current_item: dict[str, Any],
     batch: list[dict[str, Any]],
-    pool_words: dict[str, int] | None = None,
-    enriched_store: dict[str, Any] | None = None,
-    rng_seed: int | None = None,
+    pool_words: dict[str, int],
+    enriched_store: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    """Return 8 radial options (1 correct + 7 distractors) for `current_item`."""
-    rng = secrets.SystemRandom() if rng_seed is None else __import__("random").Random(rng_seed)
-    correct_text = str(current_item.get("primary_translation") or f"[{current_item['word']}]").strip()
-    target_word = str(current_item.get("word") or "")
+    """Return 8 shuffled options: 1 correct translation + 7 distractors (same-category preferred)."""
+    import random
 
+    correct_label = str(current_item.get("primary_translation") or "")
+    current_word = normalize_word(str(current_item.get("word") or ""))
+    current_cat = normalize_setup_category(current_item.get("category") or "noun")
+    enriched_map = enriched_store.get("words") or {}
+
+    same_cat: list[str] = []
+    other_cat: list[str] = []
+    seen = {correct_label.lower()}
+    for w in pool_words:
+        nw = normalize_word(w)
+        if not nw or nw == current_word:
+            continue
+        entry = enriched_map.get(nw) or {}
+        translations = entry.get("translations_en") or []
+        if not translations:
+            continue
+        label = str(translations[0]).strip()
+        if not label or label.lower() in seen:
+            continue
+        seen.add(label.lower())
+        cat = normalize_setup_category(entry.get("category") or "noun")
+        (same_cat if cat == current_cat else other_cat).append(label)
+
+    random.shuffle(same_cat)
+    random.shuffle(other_cat)
     distractors: list[str] = []
-    seen_labels: set[str] = {correct_text.lower()}
-
-    # 1. Pull distractors from other words in the active batch
-    other_batch = [it for it in batch if str(it.get("word") or "") != target_word]
-    rng.shuffle(other_batch)
-    for it in other_batch:
-        cand = str(it.get("primary_translation") or "").strip()
-        if cand and cand.lower() not in seen_labels:
-            seen_labels.add(cand.lower())
-            distractors.append(cand)
-        if len(distractors) >= 7:
-            break
-
-    # 2. If needed, pull from enriched store / candidate pool
-    if len(distractors) < 7 and enriched_store and isinstance(enriched_store.get("words"), dict):
-        ew_items = list(enriched_store["words"].items())
-        rng.shuffle(ew_items)
-        for w, info in ew_items:
-            if w == target_word or not isinstance(info, dict):
-                continue
-            tr_list = _normalize_translations_en(info.get("translations_en"), w)
-            cand = tr_list[0].strip()
-            if cand and cand.lower() not in seen_labels:
-                seen_labels.add(cand.lower())
-                distractors.append(cand)
+    for pool in (same_cat, other_cat):
+        for label in pool:
             if len(distractors) >= 7:
                 break
+            if label not in distractors:
+                distractors.append(label)
 
-    # 3. Fallback synthetic distractors so there are always 8 options
-    idx = 1
+    fill_idx = 1
     while len(distractors) < 7:
-        fallback = f"option {idx} ({pool_words and list(pool_words.keys())[0] or 'alt'})"
-        if fallback.lower() not in seen_labels:
-            seen_labels.add(fallback.lower())
-            distractors.append(fallback)
-        idx += 1
+        distractors.append(f"(option {fill_idx})")
+        fill_idx += 1
 
-    options: list[dict[str, Any]] = [
-        {"label": correct_text, "is_correct": True}
-    ] + [{"label": d, "is_correct": False} for d in distractors[:7]]
-    rng.shuffle(options)
+    options = [{"label": correct_label, "is_correct": True}]
+    options += [{"label": lbl, "is_correct": False} for lbl in distractors[:7]]
+    random.shuffle(options)
     return options
+
+
+# =============================================================================
+# 7. TWO-STAGE ENRICHMENT RUNNER (previously truncated)
+# =============================================================================
+
+def enrich_words_incrementally(
+    candidates: list[tuple[str, int]],
+    lang: str,
+    output_dir: str | Path,
+    stage1_config: dict[str, Any],
+    stage2_config: dict[str, Any],
+    base_url: str = OLLAMA_BASE_URL,
+    stop_event: threading.Event | None = None,
+    progress_callback: Callable[[dict[str, Any]], None] | None = None,
+) -> tuple[dict[str, Any], int, bool]:
+    """Enrich unenriched words via Stage 1 (original) -> Stage 2 (English), saving after each."""
+    lang_code = (lang or DEFAULT_SOURCE_LANGUAGE).strip().lower()
+    store = load_enriched_words(lang_code, output_dir=output_dir)
+    words_map = store.setdefault("words", {})
+    lang_label = LANGUAGE_CONFIGS.get(lang_code, {}).get("label", lang_code)
+
+    todo: list[tuple[str, int]] = []
+    for w, freq in candidates:
+        nw = normalize_word(w)
+        if not nw:
+            continue
+        existing = words_map.get(nw) or {}
+        if existing.get("explanation_en") and existing.get("explanation_original"):
+            continue
+        todo.append((nw, int(freq)))
+    todo.sort(key=lambda t: -t[1])
+
+    total = len(todo)
+    enriched = 0
+    was_stopped = False
+
+    for i, (w, _freq) in enumerate(todo, start=1):
+        if stop_event is not None and stop_event.is_set():
+            was_stopped = True
+            break
+        try:
+            s1 = _call_ollama_json(
+                f"""Language: {lang_label}
+Word: "{w}"
+Return JSON with keys: category (verb|adverb|noun|adjective|pronoun|name|non_word),
+lemma (dictionary form), variations (list of {{form, notes}}), explanation_original (concise, in {lang_label}).""",
+                stage1_config,
+                base_url=base_url,
+            )
+            s2 = _call_ollama_json(
+                f"""Word: "{w}"
+Original-language analysis: {json.dumps(s1, ensure_ascii=False)}
+Return JSON with keys: translations_en (list of 1-4 concise English translations),
+explanation_en (clear learner-friendly English explanation).""",
+                stage2_config,
+                base_url=base_url,
+            )
+            _, saved_path = upsert_enriched_word_entry(
+                store,
+                w,
+                {
+                    "lemma": s1.get("lemma") or w,
+                    "category": s1.get("category") or "noun",
+                    "variations": s1.get("variations") or [],
+                    "explanation_original": s1.get("explanation_original") or "",
+                    "translations_en": s2.get("translations_en") or [],
+                    "explanation_en": s2.get("explanation_en") or "",
+                },
+                lang_code,
+                output_dir=output_dir,
+            )
+            enriched += 1
+            if progress_callback:
+                progress_callback(
+                    {"done": i, "total": total, "word": w, "saved_file": saved_path.name}
+                )
+        except Exception as exc:
+            if progress_callback:
+                progress_callback(
+                    {"done": i, "total": total, "word": w, "saved_file": f"ERROR: {exc}"}
+                )
+    return store, enriched, was_stopped

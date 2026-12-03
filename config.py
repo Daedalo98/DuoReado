@@ -16,6 +16,7 @@ TXT_DIR: Path = DATA_DIR / "texts"            # Page .txt, split-lines .txt, bef
 OUTPUT_DIR: Path = DATA_DIR / "jsons"         # Chapter word JSONs, checkpoints, and grounded JSONs
 STOP_WORDS_DIR: Path = DATA_DIR / "granted"   # Granted word JSON files (e.g. granted_es.json)
 USERS_DIR: Path = DATA_DIR / "users"          # Per-user vocabulary progress files
+WORKSPACES_DIR: Path = DATA_DIR / "workspaces"   # Per-user isolated workspace root
 
 # Metadata key stored in JSON outputs so downstream tools know the source language.
 JSON_SOURCE_LANGUAGE_KEY: str = "source_language"
@@ -24,8 +25,8 @@ JSON_SOURCE_LANGUAGE_KEY: str = "source_language"
 # 2. SERVER & PHONE/DESKTOP SETTINGS
 # =============================================================================
 APP_TITLE: str = "Word Indexer & Grounder"
-HOST: str = "0.0.0.0"
-PORT: int = 8000
+HOST: str = "8.5.15.2"  # LAN IP for phone access (change to your local LAN IP)
+PORT: int = 1998
 STORAGE_SECRET: str = "change-this-local-secret-in-production"
 
 # =============================================================================
@@ -33,26 +34,17 @@ STORAGE_SECRET: str = "change-this-local-secret-in-production"
 # =============================================================================
 DEFAULT_SOURCE_LANGUAGE: str = "es"
 DEFAULT_USE_SAFE_OCR: bool = True
-DEFAULT_MAX_LINE_CHARS: int = 160  # Split long sentence lines near a middle comma
+DEFAULT_MAX_LINE_CHARS: int = 200  # Split long sentence lines near a middle comma
 
 # Allowed categories for simultaneous word categorization & grounding (Page 1).
+# Normalized 7 lexical categories for Page 2 enrichment & user vocabulary records.
 WORD_CATEGORIES: tuple[str, ...] = (
     "adjectives",
     "nouns",
+    "pronouns",
     "verbs",
     "adverbs",
     "names",
-    "other",
-)
-
-# Normalized 7 lexical categories for Page 2 enrichment & user vocabulary records.
-SETUP_WORD_CATEGORIES: tuple[str, ...] = (
-    "verb",
-    "adverb",
-    "noun",
-    "adjective",
-    "pronoun",
-    "name",
     "non_word",
 )
 
@@ -74,8 +66,8 @@ LANGUAGE_CONFIGS: dict[str, dict[str, str]] = {
 # 4. OLLAMA CONNECTION & DEDICATED STEP CONFIGURATIONS
 # =============================================================================
 OLLAMA_BASE_URL: str = "http://localhost:11434"
-OLLAMA_TIMEOUT_SECONDS: int = 120
-OLLAMA_CONNECT_TIMEOUT_SECONDS: int = 5
+OLLAMA_TIMEOUT_SECONDS: int = 180
+OLLAMA_CONNECT_TIMEOUT_SECONDS: int = 10
 
 # Dedicated model & parameters for scanning text 3 lines at a time and rewriting the middle line.
 OLLAMA_TXT_SCAN_CONFIG: dict[str, Any] = {
@@ -88,28 +80,11 @@ OLLAMA_TXT_SCAN_CONFIG: dict[str, Any] = {
     ),
     "think": False,
     "options": {
-        "temperature": 0.1,
+        "temperature": 0,
         "top_p": 0.85,
         "top_k": 20,
         "repeat_penalty": 1.05,
         "num_predict": 512,
-    },
-}
-
-# Dedicated model & parameters for simultaneous word categorization & bilingual grounding.
-OLLAMA_GROUNDING_CONFIG: dict[str, Any] = {
-    "model": "granite4.2:3b",
-    "system_prompt": (
-        "You are a precise lexicographer, morphologist, and bilingual translator. "
-        "Always output strictly valid JSON matching the requested schema."
-    ),
-    "think": False,
-    "options": {
-        "temperature": 0.25,
-        "top_p": 0.9,
-        "top_k": 40,
-        "repeat_penalty": 1.1,
-        "num_predict": 1024,
     },
 }
 
@@ -121,9 +96,9 @@ OLLAMA_STAGE1_ORIGINAL_CONFIG: dict[str, Any] = {
         "original source language. Respond ONLY with valid JSON containing keys: "
         "category, lemma, variations, explanation_original."
     ),
-    "think": False,
+    "think": True,
     "options": {
-        "temperature": 0.2,
+        "temperature": 0.1,
         "top_p": 0.9,
         "top_k": 30,
         "repeat_penalty": 1.08,
@@ -141,7 +116,7 @@ OLLAMA_STAGE2_ENGLISH_CONFIG: dict[str, Any] = {
     ),
     "think": False,
     "options": {
-        "temperature": 0.2,
+        "temperature": 0.1,
         "top_p": 0.9,
         "top_k": 30,
         "repeat_penalty": 1.08,
@@ -149,13 +124,57 @@ OLLAMA_STAGE2_ENGLISH_CONFIG: dict[str, Any] = {
     },
 }
 
+# =============================================================================
+# 5. STEP 3 — SENTENCE FILL-THE-GAP PRACTICE
+# =============================================================================
+STEP3_MIN_KNOWN_WORDS: int = 32          # Below this, refuse to start a session
+STEP3_SENTENCE_BUFFER_MAX: int = 10      # Pre-generated sentences cached per user
+STEP3_ERROR_STUDY_MAX: int = 200         # Cap mistake sentence archive
+STEP3_GEN_RETRIES: int = 3               # Strict attempts per sentence generation
+STEP3_TRANSLATE_RETRIES: int = 3         # Attempts per translation call
+STEP3_MIN_SENTENCE_WORDS: int = 6        # Strict minimum sentence length
+STEP3_LENIENT_MIN_SENTENCE_WORDS: int = 3  # 4th-attempt lenient minimum
+STEP3_MAX_SENTENCE_WORDS: int = 12
+STEP3_KNOWN_RATIO_THRESHOLD: float = 0.7
+STEP3_KNOWN_MIN_SEEN: int = 3
+STEP3_TARGET_MAX_RATIO: float = 0.5      # correct/seen below this = weak
+STEP3_OPTION_COUNT: int = 8              # 1 correct + 7 distractors
 
-UI_COLORS: dict[str, str] = {
-    "primary": "#1E293B",    # Deep slate header/primary
-    "secondary": "#0F766E",  # Teal accent
-    "accent": "#F59E0B",     # Warm amber for active/Setup highlight
-    "positive": "#15803D",
-    "negative": "#B91C1C",
-    "warning": "#B45309",
-    "info": "#0369A1",
+# Sentence generation (Step 3, call 1)
+OLLAMA_STEP3_SENTENCE_CONFIG: dict[str, Any] = {
+    "model": "granite4.2:3b",
+    "system_prompt": (
+        "You are a controlled target-language sentence generator. Output STRICT JSON only. "
+        "Every word you use MUST come from the provided allowed-words list OR be the "
+        "target word in an inflected form. Do NOT invent extra vocabulary. "
+        "Return keys: sentence, target_form, context_words."
+    ),
+    "think": False,
+    "options": {
+        "temperature": 0.2,
+        "top_p": 0.9,
+        "top_k": 40,
+        "repeat_penalty": 1.1,
+        "num_predict": 300,
+    },
+}
+
+# Sentence translation (Step 3, call 2 — one sentence + 7 wrong translations)
+OLLAMA_STEP3_TRANSLATE_CONFIG: dict[str, Any] = {
+    "model": "granite4.2:3b",
+    "system_prompt": (
+        "You are a bilingual translation assistant. Given one source sentence, "
+        "return STRICT JSON with keys:" 
+        "translation (correct English), "
+        "wrong_translations (list of exactly 7 plausible but incorrect English translations). "
+        "Wrong translations must be distinct from each other and from translation."
+    ),
+    "think": False,
+    "options": {
+        "temperature": 0.6,
+        "top_p": 0.9,
+        "top_k": 40,
+        "repeat_penalty": 1.05,
+        "num_predict": 400,
+    },
 }

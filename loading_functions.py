@@ -891,3 +891,135 @@ def process_chapters_one_by_one(
     save_json_file(words_by_chap, words_index_path)
 
     return words_by_chap, full_after_llm_map, was_stopped
+
+
+# =============================================================================
+# 8. STREAMLIT CHUNKED (ONE-CHAPTER-PER-CLICK) HELPERS
+# =============================================================================
+
+def process_one_chapter(
+    stem: str,
+    chap_name: str,
+    chap_idx: int,
+    num_chapters: int,
+    chapter_lines: list[str],
+    txt_dir: str | Path,
+    output_dir: str | Path,
+    source_language: str = DEFAULT_SOURCE_LANGUAGE,
+    max_line_chars: int = DEFAULT_MAX_LINE_CHARS,
+    txt_scan_config: dict[str, Any] | None = None,
+    base_url: str = OLLAMA_BASE_URL,
+    progress_callback: Callable[[dict[str, Any]], None] | None = None,
+) -> list[str]:
+    """Process exactly ONE chapter through the 3-line scan, resuming from its checkpoint."""
+    txt_folder = Path(txt_dir)
+    out_folder = Path(output_dir)
+    txt_folder.mkdir(parents=True, exist_ok=True)
+    out_folder.mkdir(parents=True, exist_ok=True)
+
+    c_slug = safe_slug(chap_name)
+    after_txt_path = txt_folder / f"{stem}_{c_slug}_after_llm.txt"
+    checkpoint_path = out_folder / f"{stem}_{c_slug}_checkpoint.json"
+
+    src_lines = [ln.strip() for ln in chapter_lines if ln.strip()]
+    total_lines = len(src_lines)
+
+    ckpt: dict[str, Any] = {}
+    if checkpoint_path.exists():
+        try:
+            ckpt = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+        except Exception:
+            ckpt = {}
+
+    saved = list(ckpt.get("rewritten_lines") or [])
+    cursor = min(len(saved), total_lines)
+    rewritten: list[str] = saved[:cursor]
+
+    if cursor == total_lines and after_txt_path.exists() and ckpt.get("completed"):
+        disk = [
+            ln.strip()
+            for ln in after_txt_path.read_text(encoding="utf-8", errors="replace").splitlines()
+            if ln.strip()
+        ]
+        if len(disk) == total_lines:
+            return disk
+
+    lang = (source_language or DEFAULT_SOURCE_LANGUAGE).strip().lower()
+
+    for l_idx in range(len(rewritten), total_lines):
+        prev_ln = src_lines[l_idx - 1] if l_idx > 0 else ""
+        target_ln = src_lines[l_idx]
+        next_ln = src_lines[l_idx + 1] if l_idx + 1 < total_lines else ""
+
+        fixed_ln = rewrite_middle_line_with_ollama(
+            prev_line=prev_ln,
+            target_line=target_ln,
+            next_line=next_ln,
+            is_first_line=(l_idx == 0),
+            is_last_line=(l_idx == total_lines - 1),
+            source_language=lang,
+            max_line_chars=max_line_chars,
+            step_config=txt_scan_config,
+            base_url=base_url,
+        )
+        rewritten.append(fixed_ln)
+
+        after_txt_path.write_text(
+            "\n".join(rewritten) + ("\n" if rewritten else ""), encoding="utf-8"
+        )
+        ckpt = {
+            "chapter": chap_name,
+            "chapter_index": chap_idx,
+            "chapter_total": num_chapters,
+            "lines_done": len(rewritten),
+            "lines_total": total_lines,
+            "completed": len(rewritten) == total_lines,
+            "rewritten_lines": rewritten,
+            "updated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        }
+        save_json_file(ckpt, checkpoint_path)
+
+        if progress_callback:
+            progress_callback(
+                {
+                    "chapter": chap_name,
+                    "done": len(rewritten),
+                    "total": max(total_lines, 1),
+                    "detail": fixed_ln[:45],
+                }
+            )
+
+    return rewritten
+
+
+def rebuild_words_index_from_disk(
+    stem: str,
+    chapter_lines: dict[str, list[str]],
+    txt_dir: str | Path,
+    output_dir: str | Path,
+    granted_words: set[str] | None = None,
+) -> dict[str, dict[str, int]]:
+    """Rebuild `<stem>_words_by_chapter.json` from all `after_llm.txt` files on disk.
+
+    Falls back to source lines for chapters not yet scanned (same behaviour as the
+    original `process_chapters_one_by_one`).
+    """
+    txt_folder = Path(txt_dir)
+    out_folder = Path(output_dir)
+    full_map: dict[str, list[str]] = {}
+
+    for chap_name in chapter_lines:
+        c_slug = safe_slug(chap_name)
+        after_path = txt_folder / f"{stem}_{c_slug}_after_llm.txt"
+        if after_path.exists():
+            full_map[chap_name] = [
+                ln.strip()
+                for ln in after_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                if ln.strip()
+            ]
+        else:
+            full_map[chap_name] = [ln.strip() for ln in chapter_lines[chap_name] if ln.strip()]
+
+    words_by_chap = build_words_by_chapter_from_after_llm(full_map, granted_words=granted_words)
+    save_json_file(words_by_chap, out_folder / f"{stem}_words_by_chapter.json")
+    return words_by_chap
